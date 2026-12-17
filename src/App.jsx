@@ -6,6 +6,7 @@ import Why from './sections/Why';
 import SipCalculator from './sections/SipCalculator';
 import RiskQuiz from './sections/RiskQuiz';
 import FundedChallenge from './sections/FundedChallenge';
+import QuantStory from './sections/QuantStory';
 import { tradeLive } from './config';
 import Offices from './sections/Offices';
 import Contact from './sections/Contact';
@@ -40,6 +41,7 @@ export default function App() {
         <main>
           <Hero />
           {tradeLive && <FundedChallenge />}
+          <QuantStory />
           <Services />
           <Why />
           <SipCalculator />

@@ -5,7 +5,7 @@ import { accent, ink } from '../theme';
 
 export default function Footer() {
   return (
-    <Box component="footer" sx={{ bgcolor: '#fff', color: 'text.secondary', borderTop: '1px solid rgba(18,40,74,.12)', pt: { xs: 8, md: 12 }, pb: { xs: 14, sm: 5 } }}>
+    <Box component="footer" sx={{ bgcolor: '#fff', color: 'text.secondary', borderTop: '1px solid rgba(18,40,74,.12)', pt: { xs: 8, md: 12 }, pb: { xs: 11, sm: 5 } }}>
       <Container maxWidth="xl">
         <Box sx={{ display: 'grid', gap: { xs: 5, md: 6 }, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1.3fr 0.8fr 3fr' } }}>
           <Box>

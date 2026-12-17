@@ -7,6 +7,7 @@ import { tradeLive, tradeUrl } from '../config';
 
 export const links = [
   ...(tradeLive ? [['Funded Account', '#funded']] : []),
+  ['Our Model', '#model'],
   ['Services', '#services'],
   ['Why Exit', '#why'],
   ['SIP Calculator', '#calculator'],

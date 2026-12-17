@@ -11,27 +11,37 @@ export const company = {
 
 export const offices = [
   {
+    city: 'Hyderabad',
+    tag: 'Registered Office',
+    address: "Jain Sadguru Image's Capital Park, Door No. 1-98/1/JSIC/308, 3rd Floor, Unit No. 308, Image Gardens Road, VIP Hills, Jaihind Enclave, Madhapur, Hyderabad, Telangana 500081",
+    hours: 'Mon – Sat · 9:00 AM – 6:30 PM',
+    mapQuery: "Jain Sadguru Image's Capital Park, Madhapur, Hyderabad",
+  },
+  {
     city: 'Guntur',
-    tag: 'Head Office',
-    address: 'White House Apartments, Opp. Kundula Road, Brindavan Gardens, Guntur, Andhra Pradesh',
+    tag: 'Branch Office',
+    address: 'White House Apartments, 1st Floor, Opp. Kundula Road, 6th Line, Brindavan Gardens, Guntur, Andhra Pradesh 522006',
     hours: 'Mon – Sat · 9:00 AM – 6:30 PM',
     mapQuery: 'White House Apartments, Kundula Road, Brindavan Gardens, Guntur',
   },
   {
+    city: 'Kurnool',
+    tag: 'Branch Office',
+    address: 'Shop No. 1, 4th Floor, Skanda Business Hub, Abdullah Khan Estate, Kurnool, Andhra Pradesh 518001',
+    hours: 'Mon – Sat · 9:00 AM – 6:30 PM',
+    mapQuery: 'Skanda Business Hub, Abdullah Khan Estate, Kurnool',
+  },
+  {
     city: 'Ongole',
     tag: 'Branch Office',
-    address: 'Trunk Road, Opp. Studio & Croma Complex, Ongole, Andhra Pradesh',
+    address: 'Trunk Road, Opp. Studio & Croma Complex, Ongole, Andhra Pradesh 523001',
     hours: 'Mon – Sat · 9:00 AM – 6:30 PM',
     mapQuery: 'Croma, Trunk Road, Ongole, Andhra Pradesh',
   },
-  {
-    city: 'Hyderabad',
-    tag: 'Branch Office',
-    address: '4th Floor, Stub Plaza, Road No. 36, Jubilee Hills, Hyderabad, Telangana 500033', // STUB
-    hours: 'Mon – Sat · 9:00 AM – 6:30 PM',
-    mapQuery: 'Jubilee Hills, Hyderabad, Telangana',
-  },
 ];
+
+// Funded-account challenge, run on Exit Trade.
+export const tradeUrl = 'https://trade.exitstocks.com';
 
 // Shown as "coming soon"; not offered on the contact form until they open (and added to office_names()).
 export const upcoming = ['Nellore'];

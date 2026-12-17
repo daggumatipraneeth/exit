@@ -63,7 +63,7 @@ export default function SipCalculator() {
             const on = isSip && amount === a && years === y;
             return (
               <Button key={label} onClick={() => { setMode('sip'); setAmount(a); setYears(y); }} aria-pressed={on}
-                sx={{ py: 1, px: 2, border: '1px solid', borderColor: on ? navy : 'rgba(18,40,74,.2)', bgcolor: on ? navy : '#fff', color: on ? '#fff' : ink, fontWeight: 500,
+                sx={{ width: { xs: '100%', sm: 'auto' }, justifyContent: { xs: 'space-between', sm: 'center' }, py: 1, px: 2, border: '1px solid', borderColor: on ? navy : 'rgba(18,40,74,.2)', bgcolor: on ? navy : '#fff', color: on ? '#fff' : ink, fontWeight: 500,
                   '&:hover': { bgcolor: on ? navy : mist } }}>
                 {label} <Box component="span" sx={{ ml: 1, opacity: 0.7, fontVariantNumeric: 'tabular-nums' }}>{inr(a)}/month for {y} yrs</Box>
               </Button>

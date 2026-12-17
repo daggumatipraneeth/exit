@@ -7,7 +7,7 @@ export default function Footer() {
   return (
     <Box component="footer" sx={{ bgcolor: '#fff', color: 'text.secondary', borderTop: '1px solid rgba(18,40,74,.12)', pt: { xs: 8, md: 12 }, pb: { xs: 14, sm: 5 } }}>
       <Container maxWidth="xl">
-        <Box sx={{ display: 'grid', gap: 6, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1.6fr 1fr 1fr 1fr 1fr' } }}>
+        <Box sx={{ display: 'grid', gap: { xs: 5, md: 6 }, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1.3fr 0.8fr 3fr' } }}>
           <Box>
             <Box component="img" src="media/Exit256.png" alt="Exit" sx={{ height: 44 }} />
             <Typography variant="body2" sx={{ mt: 2.5, maxWidth: 320, lineHeight: 1.8 }}>{company.tagline}</Typography>
@@ -22,12 +22,14 @@ export default function Footer() {
               {links.map(([l, h]) => <Link key={h} href={h} underline="hover" color="inherit" variant="body2">{l}</Link>)}
             </Stack>
           </Box>
-          {offices.map((o) => (
-            <Box key={o.city}>
-              <Typography sx={{ color: ink, fontWeight: 600 }}>{o.city}</Typography>
-              <Typography variant="body2" sx={{ mt: 1, lineHeight: 1.8 }}>{o.address}</Typography>
-            </Box>
-          ))}
+          <Box sx={{ gridColumn: { sm: '1 / -1', md: 'auto' }, display: 'grid', gap: 4, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+            {offices.map((o) => (
+              <Box key={o.city}>
+                <Typography sx={{ color: ink, fontWeight: 600 }}>{o.city}<Box component="span" sx={{ ml: 1, fontSize: 12.5, fontWeight: 500, color: 'text.secondary' }}>{o.tag}</Box></Typography>
+                <Typography variant="body2" sx={{ mt: 1, lineHeight: 1.8 }}>{o.address}</Typography>
+              </Box>
+            ))}
+          </Box>
         </Box>
 
         <Divider sx={{ my: 5, borderColor: 'rgba(18,40,74,.1)' }} />

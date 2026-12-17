@@ -94,7 +94,7 @@ export default function Contact() {
   return (
     <Box id="contact" component="section" sx={{ py: { xs: 10, md: 16 }, bgcolor: mist, scrollMarginTop: 64 }}>
       <Container maxWidth="xl">
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '5fr 7fr' }, gap: { xs: 6, md: 10 } }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '5fr 7fr' }, gap: { xs: 5, md: 10 } }}>
           <Box>
             <Typography variant="h2" sx={{ fontSize: { xs: '2.1rem', sm: '2.6rem', md: '3.25rem' } }}>Your first consultation is free.</Typography>
             <Typography color="text.secondary" sx={{ mt: 2, lineHeight: 1.7, fontSize: { md: '1.15rem' } }}>

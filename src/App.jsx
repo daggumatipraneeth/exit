@@ -5,6 +5,7 @@ import Services from './sections/Services';
 import Why from './sections/Why';
 import SipCalculator from './sections/SipCalculator';
 import RiskQuiz from './sections/RiskQuiz';
+import FundedChallenge from './sections/FundedChallenge';
 import Offices from './sections/Offices';
 import Contact from './sections/Contact';
 import Footer from './sections/Footer';
@@ -37,6 +38,7 @@ export default function App() {
       {legal ? <Legal doc={legal} /> : (
         <main>
           <Hero />
+          <FundedChallenge />
           <Services />
           <Why />
           <SipCalculator />

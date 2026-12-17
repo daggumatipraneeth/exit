@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import { useReducedMotion } from 'framer-motion';
+import { pacer, pixelRatio } from './pace';
 
 // The market as the model sees it. One scene, driven by `progress` (a ref holding 0..1):
 //   0.0  the whole market as a loose constellation over a floor grid
@@ -113,17 +114,16 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
   useEffect(() => {
     if (!size.w) return;
     const c = canvas.current, x = c.getContext('2d'), s = st.current;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = pixelRatio(size.w);
     c.width = Math.round(size.w * dpr); c.height = Math.round(size.h * dpr);
     const cx = size.w / 2, R0 = Math.min(size.w * 0.22, size.h * 0.26) * scale;
     // anchor: put the centre so the cube and the ring (which reach ~1.15 radii below it) end this many px above the bottom
     const cy0 = anchor == null ? size.h * cyAt : size.h - anchor - 1.15 * R0;
 
     let raf;
-    const frame = (now) => {
+    const pace = pacer();
+    const draw = (now) => {
       const dt = Math.min(0.05, (now - (s.last || now)) / 1000); s.last = now;
-      raf = requestAnimationFrame(frame);
-      if (!s.seen) return;
       s.t += dt;
       const tgt = shot(progress?.current ?? 0.45);
       // ease the camera toward this moment's shot, so scrolling feels like a camera move, not a jump
@@ -192,10 +192,19 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
       const wa = intro * (1 - 0.6 * k2) * (1 - k3);
       if (wa > 0.02) {
         x.lineWidth = 0.7;
+        // nearer lines are darker: sort them into four depth bands and draw each band in one go, not one stroke per line
+        const bands = [[], [], [], []];
         dots.forEach((d, i) => d.near.forEach((j) => {
-          const z = (pts[i][2] + pts[j][2]) / 2, a = clamp(0.16 - (z + 1) * 0.05, 0.02, 0.16) * wa;
-          x.strokeStyle = `rgba(${ink},${a})`; x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[j][0], pts[j][1]); x.stroke();
+          const z = (pts[i][2] + pts[j][2]) / 2;
+          bands[clamp(Math.floor((z + 1) * 1.6), 0, 3)].push(i, j);
         }));
+        bands.forEach((b, k) => {
+          if (!b.length) return;
+          x.strokeStyle = `rgba(${ink},${clamp(0.16 - ((k + 0.5) / 1.6) * 0.05, 0.02, 0.16) * wa})`;
+          x.beginPath();
+          for (let n = 0; n < b.length; n += 2) { x.moveTo(pts[b[n]][0], pts[b[n]][1]); x.lineTo(pts[b[n + 1]][0], pts[b[n + 1]][1]); }
+          x.stroke();
+        });
       }
 
       // the portfolio ring the picks settle into
@@ -247,6 +256,14 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
         x.fillStyle = `rgba(${ink},${a})`; x.font = '700 44px Inter, system-ui, sans-serif'; x.fillText(String(PICKS), cx, cy + 8);
         x.fillStyle = `rgba(${ink},${0.6 * a})`; x.font = '500 14px Inter, system-ui, sans-serif'; x.fillText('picks, sized to your risk', cx, cy + 34);
       }
+    };
+    const frame = (now) => {
+      raf = requestAnimationFrame(frame);
+      if (!s.seen) { s.last = 0; return; }
+      if (!pace.due(now, s.last)) return;
+      const t0 = performance.now();
+      draw(now);
+      pace.took(performance.now() - t0);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);

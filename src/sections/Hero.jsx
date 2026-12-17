@@ -69,7 +69,7 @@ function Decode({ text, delay = 700, per = 38 }) {
       {/* the finished words hold the space, so the line never jumps while it decodes */}
       <Box component="span" sx={{ color: 'transparent' }}>{text}</Box>
       <Box component="span" aria-hidden sx={{ position: 'absolute', left: 0, top: 0, fontVariantNumeric: 'tabular-nums' }}>{out}</Box>
-      <Box component={m.span} aria-hidden animate={reduce ? {} : { opacity: [1, 1, 0, 0] }} transition={{ duration: 1.1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }}
+      <Box component={m.span} aria-hidden animate={reduce ? {} : { opacity: [1, 1, 0, 0] }} transition={{ duration: 1.1, repeat: 5, times: [0, 0.5, 0.5, 1] }}
         sx={{ position: 'absolute', left: '100%', top: '12%', ml: '0.08em', width: '0.09em', height: '0.78em', bgcolor: '#B8913F', borderRadius: '1px' }} />
     </Box>
   );
@@ -150,7 +150,7 @@ export default function Hero() {
           </Typography>
           <Box component="a" href="#model" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, fontSize: 13.5, fontWeight: 600, color: ink, textDecoration: 'none' }}>
             How the model picks
-            <Box component={m.span} animate={reduce ? {} : { y: [0, 4, 0] }} transition={{ duration: 1.8, repeat: Infinity }} sx={{ display: 'inline-block' }}>↓</Box>
+            <Box component={m.span} animate={reduce ? {} : { y: [0, 4, 0] }} transition={{ duration: 1.8, repeat: 5 }} sx={{ display: 'inline-block' }}>↓</Box>
           </Box>
         </Container>
       </Box>

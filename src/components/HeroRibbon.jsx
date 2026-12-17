@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import { useReducedMotion } from 'framer-motion';
+import { pacer, pixelRatio } from './pace';
 
 // The first-screen object: a price line turned into a ribbon of fine threads, emerald where it starts and gold
 // where it climbs, twisting slowly as it rises to the upper right like the arrow in Exit's logo.
@@ -63,17 +64,14 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
   useEffect(() => {
     if (!size.w) return;
     const c = canvas.current, x = c.getContext('2d'), s = st.current;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = pixelRatio(size.w);
     c.width = Math.round(size.w * dpr); c.height = Math.round(size.h * dpr);
     const narrow = size.w < 900; // phones and portrait tablets: the ribbon is centred in the space under the text
     const cx = size.w / 2, cy = size.h * (narrow ? 0.5 : cyAt), R = (narrow ? Math.min(size.w * 0.34, size.h * 0.6) : Math.min(size.w * 0.2, size.h * 0.3)) * scale, F = 5;
 
     let raf;
-    const frame = (now) => {
-      raf = requestAnimationFrame(frame);
-      if (!s.seen) { s.last = 0; return; }
-      // 60 frames a second is plenty for a slow drift; 120Hz phones would otherwise draw it twice as often
-      if (s.last && now - s.last < 15) return;
+    const pace = pacer();
+    const draw = (now) => {
       const dt = Math.min(0.05, (now - (s.last || now)) / 1000); s.last = now;
       s.t += dt;
       const t = reduce ? 0 : s.t;
@@ -194,6 +192,14 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
         x.fillStyle = `rgba(184,145,63,${0.18 + 0.12 * pulse})`; x.beginPath(); x.arc(hx, hy, (10 + 6 * pulse) * hk, 0, Math.PI * 2); x.fill();
         x.fillStyle = '#B8913F'; x.beginPath(); x.arc(hx, hy, 4.5 * hk, 0, Math.PI * 2); x.fill();
       }
+    };
+    const frame = (now) => {
+      raf = requestAnimationFrame(frame);
+      if (!s.seen) { s.last = 0; return; }
+      if (!pace.due(now, s.last)) return;
+      const t0 = performance.now();
+      draw(now);
+      pace.took(performance.now() - t0);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);

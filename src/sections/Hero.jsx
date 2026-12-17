@@ -48,7 +48,9 @@ function Doors({ mode, setHover }) {
 }
 
 // a line that compiles: scrambled digits and symbols resolve into the words, left to right, then a cursor blinks
-const GLYPHS = '01<>/=+*#%${}';
+// symbols grouped by width, so each one roughly fills the letter it stands in for and never spills onto its neighbours
+const NARROW = '1/!:|', WIDE = '%#@', MID = '0<>=+*$';
+const glyphFor = (c) => { const g = /[iltfjrI.,']/.test(c) ? NARROW : /[mwMW]/.test(c) ? WIDE : MID; return g[Math.floor(Math.random() * g.length)]; };
 function Decode({ text, delay = 700, per = 38 }) {
   const reduce = useReducedMotion();
   const [done, setDone] = useState(reduce ? text.length : 0);
@@ -69,7 +71,7 @@ function Decode({ text, delay = 700, per = 38 }) {
       {/* each letter keeps its own place; until it resolves, a symbol sits centred over it, so the line never shifts */}
       {[...text].map((c, i) => (i < done || c === ' ' ? <span key={i}>{c}</span> : (
         <span key={i} style={{ position: 'relative', color: 'transparent' }}>{c}
-          <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center', color: ink, opacity: 0.55 }}>{GLYPHS[Math.floor(Math.random() * GLYPHS.length)]}</span>
+          <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center', color: ink, opacity: 0.55 }}>{glyphFor(c)}</span>
         </span>
       )))}
       <Box component={m.span} aria-hidden animate={reduce ? {} : { opacity: [1, 1, 0, 0] }} transition={{ duration: 1.1, repeat: 5, times: [0, 0.5, 0.5, 1] }}

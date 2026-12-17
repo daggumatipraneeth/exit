@@ -23,12 +23,18 @@ function useLegalPage() {
     const onChange = () => {
       const next = read();
       setPage(next);
-      if (legalDocs[next]) window.scrollTo(0, 0);
+      if (legalDocs[next]) window.scrollTo({ top: 0, behavior: 'instant' }); // instant: a smooth scroll can be cut short when the long home page swaps for the short legal one
       // Coming back from a legal page: the section only exists after this render, so scroll to it then.
       else requestAnimationFrame(() => document.getElementById(window.location.hash.slice(1))?.scrollIntoView());
     };
+    // tapping the link to the legal page you're already on changes nothing in the address, so no hashchange: go to its top
+    const onClick = (e) => {
+      const a = e.target.closest?.('a[href^="#/"]');
+      if (a && a.getAttribute('href') === window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
+    };
     window.addEventListener('hashchange', onChange);
-    return () => window.removeEventListener('hashchange', onChange);
+    document.addEventListener('click', onClick);
+    return () => { window.removeEventListener('hashchange', onChange); document.removeEventListener('click', onClick); };
   }, []);
   return legalDocs[page] ? page : null;
 }

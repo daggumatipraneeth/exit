@@ -66,7 +66,7 @@ function ChatWindow({ onClose }) {
 export default function FloatingActions() {
   const [chat, setChat] = useState(false);
   const toggle = () => setChat((c) => !c);
-  const bar = { flex: 1, flexDirection: 'column', gap: 0.3, minHeight: 56, py: 0.8, borderRadius: 3, fontSize: 12, color: ink, '& .MuiButton-startIcon': { m: 0 } };
+  const bar = { flex: 1, gap: 0.75, minHeight: 44, py: 0.5, borderRadius: 99, fontSize: 13.5, whiteSpace: 'nowrap', minWidth: 0, px: 1, color: ink, '& .MuiButton-startIcon': { m: 0, '& svg': { fontSize: 19 } } };
 
   return (
     <ClickAwayListener onClickAway={() => setChat(false)}>
@@ -79,13 +79,13 @@ export default function FloatingActions() {
           initial={{ y: 100 }} animate={{ y: 0 }} transition={{ delay: 0.3, duration: 0.35 }}
           sx={{
             display: { xs: 'flex', sm: 'none' }, position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1200, gap: 1,
-            px: 1.5, pt: 1, pb: 'calc(8px + env(safe-area-inset-bottom))',
+            px: 1, pt: 0.75, pb: 'max(6px, calc(env(safe-area-inset-bottom) - 14px))',
             bgcolor: 'rgba(255,255,255,.97)', borderTop: '1px solid rgba(18,40,74,.1)', boxShadow: '0 -12px 32px -20px rgba(10,24,48,.35)',
           }}
         >
           <Button href={tel} startIcon={<CallIcon />} sx={bar}>Call</Button>
           <Button onClick={toggle} startIcon={<WhatsAppIcon sx={{ color: '#128C4B' }} />} sx={bar}>WhatsApp</Button>
-          <Button href="#contact" variant="contained" startIcon={<EventIcon />} sx={{ ...bar, flex: 1.4, color: '#fff', bgcolor: '#0B7A53' }}>Book a call</Button>
+          <Button href="#contact" variant="contained" startIcon={<EventIcon />} sx={{ ...bar, flex: 1.25, color: '#fff', bgcolor: '#0B7A53' }}>Book a call</Button>
         </Box>
 
         {/* Larger screens: floating buttons. */}

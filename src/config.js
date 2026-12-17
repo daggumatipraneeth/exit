@@ -46,7 +46,7 @@ export const tradeUrl = 'https://trade.exitstocks.com';
 export const tradeLive = false;
 
 // Shown as "coming soon"; not offered on the contact form until they open (and added to office_names()).
-export const upcoming = ['Nellore'];
+export const upcoming = ['KPHB, Hyderabad', 'Nellore'];
 
 export const stats = [
   { value: 12, suffix: '+', label: 'Years of market experience' }, // STUB

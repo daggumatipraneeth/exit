@@ -1,171 +1,201 @@
-import { useState } from 'react';
-import { Box, Container, Typography, Button, Stack } from '@mui/material';
-import CheckIcon from '@mui/icons-material/CheckRounded';
-import { m } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { Box, Container, Typography, Button } from '@mui/material';
+import { m, AnimatePresence, useScroll, useTransform, useMotionValueEvent, useReducedMotion } from 'framer-motion';
 import { tradeUrl } from '../config';
+import FundedCard from '../components/FundedCard';
 import { ink } from '../theme';
 
 const ease = [0.22, 1, 0.36, 1];
-// Light wealth palette: emerald for growth, champagne gold for the finer details.
 const emerald = '#0B7A53';
 const gold = '#B8913F';
 const soft = '#4A5670';
-const faint = 'rgba(18,40,74,.1)';
 
-// How it works, in order, so the steps are numbered.
-const steps = [
-  ['Get a fully funded account', 'Sign up on Exit Trade and trade a fully funded account backed by Exit’s capital.'],
-  ['Prove your skill', 'Reach the profit target while staying within the daily and overall loss limits.'],
-  ['Keep your profit share', 'Keep a share of the profits you make on your funded account.'],
-];
+// A sample funded account, told as one line across the screen: it dips toward the loss limit, holds, then climbs to the target.
+const W = 1000, H = 360, TARGET = 70, START = 230, LIMIT = 300, DAYS = 20;
+const days = [230, 240, 234, 252, 246, 266, 274, 260, 270, 284, 274, 256, 240, 220, 196, 178, 154, 134, 114, 92, 70];
+// three sessions a day, so the chart reads like a real one: 60 candles
+const ys = Array.from({ length: DAYS * 3 + 1 }, (_, k) => {
+  const t = k / 3, i = Math.min(DAYS - 1, Math.floor(t)), base = days[i] + (days[i + 1] - days[i]) * (t - i);
+  return k % (DAYS * 3) === 0 ? base : base + 7 * Math.sin(k * 2.3) + 4 * Math.sin(k * 5.1);
+});
+const P = ys.map((y, i) => [(i * W) / (ys.length - 1), y]);
+const line = P.reduce((d, [x, y], i) => {
+  if (!i) return `M${x} ${y}`;
+  if (i === P.length - 1) return `${d} L${x} ${y}`;
+  const [nx, ny] = P[i + 1];
+  return `${d} Q${x} ${y} ${(x + nx) / 2} ${(y + ny) / 2}`;
+}, '');
 
-const perks = [
-  ['Rules you can read in a minute', 'The target, the loss limits and the minimum trading days are shown before you start.'],
-  ['Progress you can see', 'Your dashboard shows how close you are to the target and how much room is left.'],
-  ['Your savings stay put', 'You trade Exit’s capital, not your own money.'],
-];
-
-// Sample account balance: a dip that stays above the loss limit, then a climb to the target.
-const W = 600, H = 300, TARGET = 64, START = 184, LIMIT = 262;
-const ys = [184, 176, 181, 164, 170, 154, 161, 174, 194, 210, 202, 186, 170, 156, 146, 126, 117, 100, 88, 74, TARGET];
-const pts = ys.map((y, i) => [(i * W) / (ys.length - 1), y]);
-const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y}`).join(' ');
+// daily candles under the line: open, close and a wick, from the same sample
+const candles = ys.slice(0, -1).map((o, i) => {
+  const c = ys[i + 1], j = 5 + ((i * 7) % 9);
+  return { x: ((i + 0.5) * W) / (ys.length - 1), o, c, hi: Math.min(o, c) - j, lo: Math.max(o, c) + j * 0.8 };
+});
+const pnl = (y) => ((START - y) / (START - TARGET)) * 8; // sample: the target is +8%
 const area = `${line} L${W} ${H} L0 ${H} Z`;
 
-function ChallengeChart() {
-  const [passed, setPassed] = useState(false);
-  const label = { fontSize: 12.5, fontWeight: 600 };
-  return (
-    <Box sx={{ position: 'relative', borderRadius: { xs: 5, md: 6 }, p: { xs: 2.5, md: 3.5 }, bgcolor: '#fff', color: ink,
-      border: '1px solid rgba(184,145,63,.22)', boxShadow: '0 40px 80px -48px rgba(11,122,83,.45), 0 2px 6px rgba(18,40,74,.04)' }}>
-      <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-        <Box>
-          <Typography sx={{ fontSize: 13, color: soft }}>Sample funded account</Typography>
-          <Typography sx={{ fontSize: { xs: 18, md: 20 }, fontWeight: 600, letterSpacing: '-0.01em' }}>Account balance over 20 trading days</Typography>
-        </Box>
-        <Box aria-live="polite" sx={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.4, py: 0.5, borderRadius: 99, fontSize: 13, fontWeight: 700,
-          transition: 'all .4s', bgcolor: passed ? emerald : '#EEF3F1', color: passed ? '#fff' : soft }}>
-          {passed ? <><CheckIcon sx={{ fontSize: 16 }} />Target reached</> : 'Trading'}
-        </Box>
-      </Stack>
-
-      <Box sx={{ position: 'relative', mt: 2.5 }}>
-        <Box component="svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Sample chart: the balance dips but stays above the loss limit, then climbs to the profit target."
-          sx={{ display: 'block', width: '100%', height: 'auto', overflow: 'visible' }}>
-          <defs>
-            <linearGradient id="fc-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={emerald} stopOpacity=".18" /><stop offset="1" stopColor={emerald} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {/* the zone you trade in: between the loss limit and the target */}
-          <rect x="0" y={TARGET} width={W} height={LIMIT - TARGET} fill="rgba(11,122,83,.03)" />
-          <line x1="0" x2={W} y1={START} y2={START} stroke="rgba(18,40,74,.2)" strokeDasharray="2 6" />
-          <line x1="0" x2={W} y1={TARGET} y2={TARGET} stroke={emerald} strokeWidth="1.5" strokeDasharray="6 6" />
-          <line x1="0" x2={W} y1={LIMIT} y2={LIMIT} stroke={gold} strokeWidth="1.5" strokeDasharray="6 6" />
-
-          <m.path d={area} fill="url(#fc-area)" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: 0.6 }} transition={{ delay: 1.4, duration: 0.8 }} />
-          <m.path d={line} fill="none" stroke={emerald} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-            initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: 2.2, ease: [0.45, 0, 0.2, 1] }}
-            onAnimationComplete={() => setPassed(true)} />
-          {passed && (
-            <>
-              <m.circle cx={W} cy={TARGET} fill="none" stroke={emerald} strokeWidth="2" initial={{ r: 7, opacity: 0.7 }} animate={{ r: 26, opacity: 0 }} transition={{ duration: 1.4, repeat: 2, ease: 'easeOut' }} />
-              <m.circle cx={W} cy={TARGET} fill={emerald} initial={{ r: 0 }} animate={{ r: 7 }} transition={{ duration: 0.3, ease }} />
-            </>
-          )}
-        </Box>
-
-        {/* line labels in HTML so they stay crisp and readable at any width */}
-        <Typography sx={{ ...label, position: 'absolute', left: 0, top: `calc(${(TARGET / H) * 100}% - 26px)`, color: emerald }}>Profit target</Typography>
-        <Typography sx={{ ...label, position: 'absolute', left: 0, top: `calc(${(START / H) * 100}% + 6px)`, color: 'rgba(18,40,74,.5)', fontWeight: 500 }}>Starting balance</Typography>
-        <Typography sx={{ ...label, position: 'absolute', left: 0, top: `calc(${(LIMIT / H) * 100}% + 6px)`, color: gold }}>Loss limit</Typography>
-
-        <Box component={m.div} initial={false} animate={passed ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 8, scale: 0.9 }} transition={{ duration: 0.4, ease }}
-          sx={{ display: { xs: 'none', sm: 'block' }, position: 'absolute', right: { sm: 4, md: 16 }, top: '56%', px: 1.6, py: 0.9, borderRadius: 3, bgcolor: '#fff', color: ink, border: '1px solid rgba(184,145,63,.3)',
-            boxShadow: '0 20px 40px -16px rgba(11,122,83,.4)' }}>
-          <Typography sx={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2 }}>Profit target reached</Typography>
-          <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>Your profit share is earned</Typography>
-        </Box>
-      </Box>
-
-      <Box sx={{ mt: 3, pt: 2.5, borderTop: `1px solid ${faint}`, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 2 }}>
-        {[['Trading days', '20 of 20'], ['Rules broken', 'None'], ['Account', 'Fully funded']].map(([k, v]) => (
-          <Box key={k}>
-            <Typography sx={{ fontSize: 12.5, color: soft }}>{k}</Typography>
-            <Typography sx={{ mt: 0.3, fontSize: { xs: 15, md: 17 }, fontWeight: 600 }}>{v}</Typography>
-          </Box>
-        ))}
-      </Box>
-    </Box>
-  );
-}
+// in order, so they are numbered
+const steps = [
+  ['Start with our capital', 'A fully funded account on Exit Trade. Your savings stay put.'],
+  ['Hit the target', 'Reach the target and get paid on the profits you make.'],
+];
 
 export default function FundedChallenge() {
-  return (
-    <Box id="funded" component="section" sx={{ position: 'relative', overflow: 'hidden', color: ink, py: { xs: 10, md: 15 }, scrollMarginTop: 64,
-      background: 'radial-gradient(50% 60% at 85% 0%, rgba(15,157,107,.1), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgba(201,165,75,.12), transparent 70%), linear-gradient(180deg, #F3F8F5 0%, #FBFAF5 100%)' }}>
-      {/* fine champagne-gold rings, top right */}
-      <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
-        {[360, 560, 760].map((d) => <Box key={d} sx={{ position: 'absolute', right: -d / 2.6, top: -d / 2.6, width: d, height: d, borderRadius: '50%', border: '1px solid rgba(184,145,63,.22)' }} />)}
-      </Box>
+  const ref = useRef(null), path = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  // the line draws through most of the scroll, then holds at the target for a beat
+  const drawn = useTransform(scrollYProgress, [0.04, 0.82], [0, 1], { clamp: true });
+  const clipW = useTransform(drawn, (v) => v * W);
+  const [s, setS] = useState({ f: reduce ? 1 : 0, x: P[0][0], y: P[0][1] });
 
-      <Container maxWidth="xl" sx={{ position: 'relative' }}>
-        <Box sx={{ display: 'grid', gap: { xs: 5, md: 8 }, alignItems: 'center', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '0.9fr 1.1fr' } }}>
+  const place = (f) => {
+    const el = path.current;
+    if (!el) return;
+    const pt = el.getPointAtLength(el.getTotalLength() * f);
+    setS({ f, x: pt.x, y: pt.y });
+  };
+  useMotionValueEvent(drawn, 'change', (f) => { if (!reduce) place(f); });
+  useEffect(() => { place(reduce ? 1 : drawn.get()); }, [reduce]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const passed = s.f > 0.985;
+  const active = s.f < 0.5 ? 0 : 1;
+  const label = { position: 'absolute', left: 0, fontSize: 12.5, fontWeight: 600, transform: 'translateY(-130%)' };
+
+  return (
+    <Box id="funded" component="section" ref={ref} sx={{ position: 'relative', height: { xs: '220vh', md: '240vh' }, bgcolor: '#fff', color: ink }}>
+      <Box sx={{ position: 'sticky', top: 0, height: '100svh', minHeight: { xs: 640, md: 700 }, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        {/* a soft emerald light where the line ends */}
+        <Box aria-hidden sx={{ position: 'absolute', right: '-10%', top: '-20%', width: '60vw', height: '60vw', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(15,157,107,.08), transparent)' }} />
+
+        <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 2, my: 'auto', pt: { xs: 9, md: 8 }, pb: { xs: 10, md: 3 },
+          display: 'grid', gap: { xs: 0, md: 8 }, alignItems: 'center', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: '0.8fr 1.2fr' } }}>
           <Box>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, pl: 0.6, pr: 1.6, py: 0.6, borderRadius: 99, bgcolor: '#fff', border: '1px solid rgba(184,145,63,.25)', fontSize: 13.5 }}>
-              <Box component="span" sx={{ px: 1, py: 0.2, borderRadius: 99, bgcolor: emerald, color: '#fff', fontWeight: 700, fontSize: 12 }}>New</Box>
-              Fully funded accounts on Exit Trade
-            </Box>
-            <Typography variant="h2" sx={{ mt: 3, fontSize: { xs: '3rem', sm: '4rem', md: '4.4rem', lg: '5.4rem' }, lineHeight: 0.98, letterSpacing: '-0.045em', color: ink }}>
+            <Typography variant="h2" sx={{ fontSize: { xs: '2.3rem', sm: '3.6rem', md: 'clamp(3.4rem, 4.8vw, 5rem)' }, lineHeight: 0.98, letterSpacing: '-0.045em' }}>
               Your skill.<br />Our capital.
             </Typography>
-            <Typography sx={{ mt: 3, maxWidth: 470, color: soft, fontSize: { xs: '1.05rem', md: '1.2rem' }, lineHeight: 1.7 }}>
-              Good traders are often held back by the size of their own account. Get a fully funded account on
-              Exit Trade and prove your skill with our capital.
+            <Typography sx={{ mt: { xs: 2, md: 2.5 }, maxWidth: 420, color: soft, fontSize: { xs: 16, md: 18 }, lineHeight: 1.6, '@media (max-width: 899px) and (max-height: 760px)': { display: 'none' } }}>
+              Trade a fully funded account on Exit Trade. Hit the target and get paid.
             </Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 4.5, alignItems: { sm: 'center' } }}>
-              <Button size="large" variant="contained" href={tradeUrl}
-                sx={{ py: 1.8, px: 4, fontSize: 17, boxShadow: '0 18px 36px -14px rgba(11,122,83,.6)' }}>
-                Get a funded account
-              </Button>
-            </Stack>
+            <Button size="large" variant="contained" href={tradeUrl} sx={{ mt: { xs: 2.5, md: 3.5 }, py: { xs: 1.3, md: 1.6 }, px: 3.6, fontSize: 16, bgcolor: emerald, '&:hover': { bgcolor: '#086645' },
+              boxShadow: '0 18px 36px -14px rgba(11,122,83,.6)' }}>
+              Get a funded account
+            </Button>
+            <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+          <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: { xs: 0, md: 3.5 }, gridTemplateColumns: 'minmax(0,1fr)', mt: { xs: 3, md: 6 }, maxWidth: 460 }}>
+            {steps.map(([title, body], i) => {
+              const fill = Math.min(1, Math.max(0, (s.f - i / 2) * 2));
+              return (
+                <Box component="li" key={title} sx={{ display: { xs: i === active ? 'block' : 'none', md: 'block' }, opacity: { md: i <= active ? 1 : 0.4 }, transition: 'opacity .4s' }}>
+                  <Box sx={{ height: 2, bgcolor: 'rgba(18,40,74,.1)', borderRadius: 2, overflow: 'hidden' }}>
+                    <Box sx={{ height: '100%', width: `${fill * 100}%`, bgcolor: i === 1 ? gold : emerald }} />
+                  </Box>
+                  <Typography sx={{ mt: 1.8, fontSize: { xs: 18, md: 20 }, fontWeight: 600, letterSpacing: '-0.015em' }}>
+                    <Box component="span" sx={{ color: i === 1 ? gold : emerald, mr: 1.2, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</Box>{title}
+                  </Typography>
+                  <Typography sx={{ mt: 0.6, color: soft, fontSize: 15, lineHeight: 1.6 }}>{body}</Typography>
+                </Box>
+              );
+            })}
           </Box>
-          <ChallengeChart />
-        </Box>
+            </Box>
+          </Box>
 
-        {/* the path, laid out as a track */}
-        <Box component="ol" sx={{ position: 'relative', m: 0, mt: { xs: 6, md: 12 }, p: 0, listStyle: 'none', display: 'grid', gap: { xs: 4, md: 5 },
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' } }}>
-          <Box aria-hidden sx={{ display: { xs: 'none', md: 'block' }, position: 'absolute', top: 23, left: 48, right: '33%', height: 2,
-            background: `linear-gradient(90deg, rgba(18,40,74,.15), ${emerald})` }} />
-          {steps.map(([title, body], i) => (
-            <Box component="li" key={title} sx={{ position: 'relative', display: 'grid', gridTemplateColumns: { xs: '48px 1fr', md: '1fr' }, gap: { xs: 2, md: 2.5 } }}>
-              <Box sx={{ position: 'relative', width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 18,
-                bgcolor: i === 2 ? emerald : '#fff', color: i === 2 ? '#fff' : ink, border: i === 2 ? 0 : '1.5px solid rgba(18,40,74,.2)',
-                boxShadow: i === 2 ? `0 0 0 6px #fff, 0 0 0 7px ${gold}, 0 14px 30px -10px rgba(11,122,83,.55)` : 'none' }}>{i + 1}</Box>
-              <Box>
-                <Typography sx={{ fontSize: { xs: 20, md: 22 }, fontWeight: 600, letterSpacing: '-0.015em' }}>{title}</Typography>
-                <Typography sx={{ mt: 1, color: soft, lineHeight: 1.7, maxWidth: 380 }}>{body}</Typography>
+          <Box sx={{ position: 'relative', minWidth: 0 }}>
+            {/* the funded account, there from the start */}
+            <Box component={m.div} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8, ease }}
+              sx={{ display: { xs: 'none', md: 'flex' }, justifyContent: 'center', height: { md: 210, lg: 230 } }}>
+              <Box sx={{ position: 'relative', transform: { md: 'scale(.66)', lg: 'scale(.72)' }, transformOrigin: 'top center' }}>
+                <FundedCard active />
+                <AnimatePresence>
+                  {passed && (
+                    <Box key="ok" component={m.div} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease }}
+                      sx={{ position: 'absolute', top: 0, right: 0, px: 2, py: 0.8, borderRadius: 99, bgcolor: gold, color: '#fff', fontWeight: 700, fontSize: 18, boxShadow: '0 14px 30px -10px rgba(184,145,63,.8)' }}>
+                      Payout unlocked
+                    </Box>
+                  )}
+                </AnimatePresence>
               </Box>
             </Box>
-          ))}
-        </Box>
-
-        <Box sx={{ mt: { xs: 5, md: 9 }, pt: { xs: 4, md: 5 }, borderTop: `1px solid ${faint}`,
-          display: 'grid', gap: { xs: 3, md: 6 }, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' } }}>
-          {perks.map(([title, body]) => (
-            <Box key={title}>
-              <Typography sx={{ fontWeight: 600 }}>{title}</Typography>
-              <Typography variant="body2" sx={{ mt: 0.8, color: soft, lineHeight: 1.7 }}>{body}</Typography>
+        {/* the account */}
+          <Box sx={{ position: 'relative', mt: { xs: 7.5, md: 4 } }}>
+            <Box component="svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Sample funded account over 20 trading days: the balance dips but stays above the loss limit, then climbs to the profit target."
+              sx={{ display: 'block', width: '100%', height: { xs: 'min(200px, 26svh)', md: '34vh' }, overflow: 'visible' }} preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="fa-line" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stopColor="#5A7099" /><stop offset=".55" stopColor={emerald} /><stop offset="1" stopColor={gold} />
+                </linearGradient>
+                <linearGradient id="fa-area" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stopColor={emerald} stopOpacity=".16" /><stop offset="1" stopColor={emerald} stopOpacity="0" />
+                </linearGradient>
+                <clipPath id="fa-clip"><m.rect x="0" y="-40" height={H + 80} style={{ width: reduce ? W : clipW }} /></clipPath>
+              </defs>
+              {/* the zone you trade in, between the loss limit and the target */}
+              <rect x="0" y={TARGET} width={W} height={LIMIT - TARGET} fill="rgba(11,122,83,.025)" />
+              {[...Array(DAYS + 1)].map((_, i) => <line key={i} x1={(i * W) / DAYS} x2={(i * W) / DAYS} y1="0" y2={H} stroke="rgba(18,40,74,.05)" vectorEffect="non-scaling-stroke" />)}
+              <line x1="0" x2={W} y1={START} y2={START} stroke="rgba(18,40,74,.22)" strokeDasharray="2 6" vectorEffect="non-scaling-stroke" />
+              <line x1="0" x2={W} y1={TARGET} y2={TARGET} stroke={emerald} strokeWidth="1.5" strokeDasharray="7 7" vectorEffect="non-scaling-stroke" />
+              <line x1="0" x2={W} y1={LIMIT} y2={LIMIT} stroke={gold} strokeWidth="1.5" strokeDasharray="7 7" vectorEffect="non-scaling-stroke" />
+              <path d={line} fill="none" stroke="rgba(18,40,74,.08)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+              {/* what has happened so far: daily candles, the filled area and a ribbon of fine threads around the balance */}
+              <g clipPath="url(#fa-clip)">
+                <path d={area} fill="url(#fa-area)" />
+                {candles.map((k, i) => (
+                  <g key={i} opacity=".55">
+                    <line x1={k.x} x2={k.x} y1={k.hi} y2={k.lo} stroke={k.c < k.o ? emerald : gold} vectorEffect="non-scaling-stroke" />
+                    <rect x={k.x - 4.6} width="9.2" y={(k.o + k.c) / 2 - Math.max(8, Math.abs(k.c - k.o)) / 2} height={Math.max(8, Math.abs(k.c - k.o))} rx="1.5" fill={k.c < k.o ? emerald : gold} opacity=".7" />
+                  </g>
+                ))}
+                {[-14, -9, -5, 5, 9, 14].map((d) => (
+                  <path key={d} d={line} transform={`translate(0 ${d})`} fill="none" stroke="url(#fa-line)" strokeOpacity={0.28 - Math.abs(d) * 0.014} vectorEffect="non-scaling-stroke" />
+                ))}
+              </g>
+              <m.path ref={path} d={line} fill="none" stroke="url(#fa-line)" strokeWidth="4" strokeLinecap="round" style={{ pathLength: reduce ? 1 : drawn }} />
             </Box>
-          ))}
-        </Box>
 
-        <Typography variant="caption" component="p" sx={{ mt: { xs: 5, md: 6 }, color: soft, opacity: 0.8, lineHeight: 1.7 }}>
-          The chart is a sample, for illustration only. Trading involves risk. Past results are not
-          indicative of future returns. Full rules and profit share are on Exit Trade before you sign up.
-        </Typography>
-      </Container>
+            <Typography sx={{ ...label, top: `${(TARGET / H) * 100}%`, color: emerald }}>Target</Typography>
+            <Typography sx={{ ...label, top: `${(LIMIT / H) * 100}%`, color: gold }}>Stop loss</Typography>
+
+            {/* the trader, riding the line */}
+            <Box sx={{ position: 'absolute', left: `${(s.x / W) * 100}%`, top: `${(s.y / H) * 100}%`, transform: 'translate(-50%, -50%)', pointerEvents: 'none' }}>
+              <Box sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: passed ? emerald : '#fff', border: `3px solid ${passed ? '#fff' : emerald}`,
+                boxShadow: `0 0 0 6px ${passed ? 'rgba(11,122,83,.2)' : 'rgba(11,122,83,.12)'}, 0 8px 20px -6px rgba(11,122,83,.6)`, transition: 'all .3s' }} />
+              {/* a live readout, like a terminal */}
+              <Box sx={{ position: 'absolute', bottom: 'calc(100% + 14px)', left: '50%', transform: `translateX(${s.f > 0.85 ? 'calc(-100% + 10px)' : s.f < 0.12 ? '-10px' : '-50%'})`, whiteSpace: 'nowrap',
+                px: 1.6, py: 1, borderRadius: 2.5, bgcolor: passed ? emerald : ink, color: '#fff', fontVariantNumeric: 'tabular-nums', boxShadow: '0 16px 32px -12px rgba(10,24,48,.5)', transition: 'background-color .3s' }}>
+                <Typography sx={passed ? { fontSize: 16, fontWeight: 700, lineHeight: 1.2, whiteSpace: 'nowrap' } : { fontSize: 11, opacity: 0.7, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{passed ? 'Target achieved ✓' : `Day ${Math.max(1, Math.round(s.f * DAYS))} of ${DAYS}`}</Typography>
+                <Box sx={{ display: 'flex', gap: 2.5, mt: 0.4, '& p': { whiteSpace: 'nowrap' } }}>
+                  <Box><Typography sx={{ fontSize: 10.5, opacity: 0.6, lineHeight: 1.2 }}>P&amp;L</Typography>
+                    <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: pnl(s.y) >= 0 ? '#7FE0B5' : '#F1DDA4' }}>{pnl(s.y) >= 0 ? '+' : '−'}{Math.abs(pnl(s.y)).toFixed(1)}%</Typography></Box>
+                </Box>
+              </Box>
+            </Box>
+          </Box>
+
+            <Box sx={{ display: { md: 'none' } }}>
+          <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: { xs: 0, md: 3.5 }, gridTemplateColumns: 'minmax(0,1fr)', mt: { xs: 3, md: 6 }, maxWidth: 460 }}>
+            {steps.map(([title, body], i) => {
+              const fill = Math.min(1, Math.max(0, (s.f - i / 2) * 2));
+              return (
+                <Box component="li" key={title} sx={{ display: { xs: i === active ? 'block' : 'none', md: 'block' }, opacity: { md: i <= active ? 1 : 0.4 }, transition: 'opacity .4s' }}>
+                  <Box sx={{ height: 2, bgcolor: 'rgba(18,40,74,.1)', borderRadius: 2, overflow: 'hidden' }}>
+                    <Box sx={{ height: '100%', width: `${fill * 100}%`, bgcolor: i === 1 ? gold : emerald }} />
+                  </Box>
+                  <Typography sx={{ mt: 1.8, fontSize: { xs: 18, md: 20 }, fontWeight: 600, letterSpacing: '-0.015em' }}>
+                    <Box component="span" sx={{ color: i === 1 ? gold : emerald, mr: 1.2, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</Box>{title}
+                  </Typography>
+                  <Typography sx={{ mt: 0.6, color: soft, fontSize: 15, lineHeight: 1.6 }}>{body}</Typography>
+                </Box>
+              );
+            })}
+          </Box>
+            </Box>
+            <Typography variant="caption" component="p" sx={{ mt: { xs: 2, md: 3 }, pr: { sm: 9, lg: 0 }, color: soft, opacity: 0.75, fontSize: 11.5 }}>
+              Sample account, for illustration only. Trading involves risk. See the full rules and payouts on Exit Trade before you sign up.
+            </Typography>
+          </Box>
+        </Container>
+      </Box>
     </Box>
   );
 }

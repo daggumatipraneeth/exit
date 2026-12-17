@@ -22,12 +22,23 @@ export function pacer() {
 
 // Runs draw(now) at the pacer's rate while s.seen is true. Between draws it sleeps on a timer instead of asking the
 // browser for every frame, and off screen it stops entirely; s.wake() starts it again. Returns a stop function.
+// One animation at a time: while something holds the stage (the headline's fade and unscramble), the canvases wait
+// without drawing, then start where they left off once it's released.
+let holds = 0;
+const waiting = new Set();
+export function hold() {
+  holds++;
+  let on = true;
+  return () => { if (!on) return; on = false; if (--holds === 0) { waiting.forEach((w) => w()); waiting.clear(); } };
+}
+
 export function runLoop(s, draw) {
   const pace = pacer();
   let raf = 0, timer = 0, drew = 0;
   const frame = (now) => {
     raf = 0;
     if (!s.seen) { s.last = 0; drew = 0; return; }
+    if (holds) { s.last = 0; drew = 0; waiting.add(s.wake); return; }
     // the timer can wake us a frame early; if so, wait for the next screen refresh
     if (drew && now - drew < pace.gap(now) - 4) { raf = requestAnimationFrame(frame); return; }
     drew = now;
@@ -42,5 +53,5 @@ export function runLoop(s, draw) {
   };
   s.wake = () => { if (!raf && !timer) raf = requestAnimationFrame(frame); };
   s.wake();
-  return () => { cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; s.wake = null; };
+  return () => { cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; waiting.delete(s.wake); s.wake = null; };
 }

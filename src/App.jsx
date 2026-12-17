@@ -6,6 +6,7 @@ import Why from './sections/Why';
 import SipCalculator from './sections/SipCalculator';
 import RiskQuiz from './sections/RiskQuiz';
 import FundedChallenge from './sections/FundedChallenge';
+import { tradeLive } from './config';
 import Offices from './sections/Offices';
 import Contact from './sections/Contact';
 import Footer from './sections/Footer';
@@ -38,7 +39,7 @@ export default function App() {
       {legal ? <Legal doc={legal} /> : (
         <main>
           <Hero />
-          <FundedChallenge />
+          {tradeLive && <FundedChallenge />}
           <Services />
           <Why />
           <SipCalculator />

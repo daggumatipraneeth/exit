@@ -42,6 +42,8 @@ export const offices = [
 
 // Funded-account challenge, run on Exit Trade.
 export const tradeUrl = 'https://trade.exitstocks.com';
+// Exit Trade launch: funded-account hero slide + section, nav link, and Login → Exit Trade. Flip to true when trade web is ready.
+export const tradeLive = false;
 
 // Shown as "coming soon"; not offered on the contact form until they open (and added to office_names()).
 export const upcoming = ['Nellore'];

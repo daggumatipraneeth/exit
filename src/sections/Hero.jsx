@@ -8,7 +8,7 @@ import PersonIcon from '@mui/icons-material/PersonRounded';
 import TrendingUpIcon from '@mui/icons-material/TrendingUpRounded';
 import FamilyIcon from '@mui/icons-material/FamilyRestroomRounded';
 import { m, useReducedMotion } from 'framer-motion';
-import { offices, stats, tradeUrl, upcoming } from '../config';
+import { offices, stats, tradeLive, tradeUrl, upcoming } from '../config';
 import FundedCard from '../components/FundedCard';
 import { accent, ink, mist, navy } from '../theme';
 
@@ -248,12 +248,12 @@ function FundedCopy() {
 const tabs = ['Funded trading account', 'Wealth advisory'];
 
 export default function Hero() {
-  const [slide, setSlide] = useState(0);
+  const [slide, setSlide] = useState(tradeLive ? 0 : 1);
   const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
   // On phones the copy sits above the visual, so rotating would swap it before people scroll to it.
   const stacked = useMediaQuery((t) => t.breakpoints.down('md'));
-  const auto = !paused && !reduce && !stacked;
+  const auto = tradeLive && !paused && !reduce && !stacked;
 
   useEffect(() => {
     if (!auto) return;
@@ -269,8 +269,8 @@ export default function Hero() {
           <Box onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
             sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1fr 1fr' }, gap: { xs: 5, md: 6 }, alignItems: 'center' }}>
             <Box component={m.div} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }}>
-              <Stack2 slide={slide}>{[<FundedCopy key="f" />, <AdvisoryCopy key="a" />]}</Stack2>
-              <Box role="group" aria-label="Choose what to show" sx={{ mt: 4, display: { xs: 'flex', sm: 'inline-flex' }, gap: 0.5, p: 0.5, borderRadius: 99, bgcolor: mist, border: '1px solid rgba(18,40,74,.08)' }}>
+              {tradeLive ? <Stack2 slide={slide}>{[<FundedCopy key="f" />, <AdvisoryCopy key="a" />]}</Stack2> : <AdvisoryCopy />}
+              {tradeLive && <Box role="group" aria-label="Choose what to show" sx={{ mt: 4, display: { xs: 'flex', sm: 'inline-flex' }, gap: 0.5, p: 0.5, borderRadius: 99, bgcolor: mist, border: '1px solid rgba(18,40,74,.08)' }}>
                 {tabs.map((t, i) => {
                   const on = slide === i;
                   return (
@@ -289,7 +289,7 @@ export default function Hero() {
                     </ButtonBase>
                   );
                 })}
-              </Box>
+              </Box>}
               <Stack direction="row" spacing={1.5} sx={{ mt: 4, alignItems: 'center' }}>
                 <Box aria-hidden sx={{ width: 44, height: 44, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'rgba(15,157,107,.12)', color: green }}>
                   <FamilyIcon />
@@ -300,7 +300,9 @@ export default function Hero() {
               </Stack>
             </Box>
             <Box component={m.div} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, duration: 0.55, ease }}>
-              <Stack2 slide={slide}>{[<FundedStage key="f" active={slide === 0} />, <AdvisoryStage key="a" active={slide === 1} />]}</Stack2>
+              {tradeLive
+                ? <Stack2 slide={slide}>{[<FundedStage key="f" active={slide === 0} />, <AdvisoryStage key="a" active={slide === 1} />]}</Stack2>
+                : <AdvisoryStage active />}
             </Box>
           </Box>
         </Container>
@@ -317,7 +319,7 @@ export default function Hero() {
             </Box>
           ))}
         </Box>
-        <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 2 }}>The portfolio and funded account screens are samples, for illustration only.</Typography>
+        <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 2 }}>{tradeLive ? "The portfolio and funded account screens are samples, for illustration only." : "The portfolio screen is a sample, for illustration only."}</Typography>
       </Container>
     </Box>
   );

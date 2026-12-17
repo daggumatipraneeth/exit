@@ -32,8 +32,9 @@ function Reach() {
   const copy = () => navigator.clipboard?.writeText(company.phone).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); });
   return (
     <Box sx={{ mt: { xs: 4, md: 5 }, p: { xs: 2.5, md: 3.5 }, borderRadius: 6, bgcolor: '#fff', boxShadow: '0 30px 60px -40px rgba(10,24,48,.4)' }}>
-      <Typography color="text.secondary">Call or WhatsApp, for every office</Typography>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, mt: 0.5 }}>
+      <Typography sx={{ color: ink, fontWeight: 600 }}>Talk to an advisor</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>{offices[0].hours}</Typography>
+      <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, mt: 1 }}>
         <Typography component="a" href={tel} sx={{ color: ink, textDecoration: 'none', fontWeight: 600, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', fontSize: 'clamp(28px, 8vw, 40px)', whiteSpace: 'nowrap' }}>
           {company.phone}
         </Typography>

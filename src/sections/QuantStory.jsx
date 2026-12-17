@@ -5,8 +5,6 @@ import MarketUniverse, { N, PICKS } from '../components/MarketUniverse';
 import { ink, navy } from '../theme';
 
 const green = '#0B7A53', gold = '#B8913F';
-// phones: the cube and the ring reach about this far below the scene's centre, in scene radii (measured from MarketUniverse)
-const REACH = 1.15;
 const PHONE_FILL = { cloud: 2.3, ring: 1.45 };
 
 // Each step lines up with a state of the market scene (see MarketUniverse).
@@ -28,16 +26,12 @@ export default function QuantStory() {
   });
   const s = steps[step];
   const phone = useMediaQuery('(max-width: 899px)');
-  // one fixed spot for every step, so the scene never jumps: the cube and ring just touch the label
-  const label = useRef(null), scene = useRef(null), [dip, setDip] = useState(0);
+  // phones and tablets: the scene fills everything from the header down to just past the label, and its shapes
+  // sit on the label (anchor), so the space above is theirs to grow into and nothing moves between steps
+  const label = useRef(null), scene = useRef(null), [till, setTill] = useState(0);
   useEffect(() => {
     if (!phone) return;
-    const fit = () => {
-      // layout boxes, not screen rects: the scene's own slide must not feed back into the sum
-      const sc = scene.current, top = label.current.getBoundingClientRect().top - sc.parentElement.getBoundingClientRect().top;
-      const R = Math.min(sc.offsetWidth * 0.22, sc.offsetHeight * 0.26) * 1.12; // MarketUniverse's radius at scale 1.12
-      setDip(Math.max(0, top + 8 - (sc.offsetTop + sc.offsetHeight / 2 + REACH * R)));
-    };
+    const fit = () => setTill(label.current.getBoundingClientRect().top - scene.current.parentElement.getBoundingClientRect().top);
     fit(); addEventListener('resize', fit);
     return () => removeEventListener('resize', fit);
   }, [phone]);
@@ -47,8 +41,8 @@ export default function QuantStory() {
       <Box sx={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden',
         background: '#fff' }}>
         {/* the scene takes the right of the screen on desktop and the whole screen behind the text on phones */}
-        <Box ref={scene} sx={{ position: 'absolute', top: { xs: 64, md: 0 }, bottom: { xs: '38%', md: 0 }, left: { xs: 0, md: '34%' }, right: 0, transform: { xs: `translateY(${dip}px)`, md: 'none' }, maskImage: { xs: 'linear-gradient(to bottom, #000 70%, transparent 100%)', md: 'linear-gradient(to right, transparent 0, #000 14%)' } }}>
-          <MarketUniverse progress={progress} {...(phone ? { cyAt: 0.5, scale: 1.12, fill: PHONE_FILL } : {})} />
+        <Box ref={scene} sx={{ position: 'absolute', top: { xs: 64, md: 0 }, bottom: { xs: till ? `calc(100% - ${till + 40}px)` : '38%', md: 0 }, left: { xs: 0, md: '34%' }, right: 0, maskImage: { xs: 'linear-gradient(to bottom, #000 calc(100% - 90px), transparent)', md: 'linear-gradient(to right, transparent 0, #000 14%)' } }}>
+          <MarketUniverse progress={progress} {...(phone ? { anchor: 32, scale: 1.12, fill: PHONE_FILL } : {})} />
         </Box>
 
         <Container maxWidth="xl" sx={{ position: 'relative', height: '100%', display: 'flex', alignItems: { xs: 'flex-end', md: 'center' }, pb: { xs: 11, md: 0 } }}>

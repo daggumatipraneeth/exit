@@ -65,7 +65,7 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
     const c = canvas.current, x = c.getContext('2d'), s = st.current;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = Math.round(size.w * dpr); c.height = Math.round(size.h * dpr);
-    const narrow = size.w < 600;
+    const narrow = size.w < 900; // phones and portrait tablets: the ribbon is centred in the space under the text
     const cx = size.w / 2, cy = size.h * (narrow ? 0.5 : cyAt), R = (narrow ? Math.min(size.w * 0.34, size.h * 0.6) : Math.min(size.w * 0.2, size.h * 0.3)) * scale, F = 5;
 
     let raf;

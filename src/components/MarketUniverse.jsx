@@ -87,7 +87,7 @@ const shot = (p) => {
 };
 
 // fill: on phones the first cloud and the ring are drawn bigger, growing upward so their lowest edge stays put
-export default function MarketUniverse({ progress, label = true, parallax = false, scale = 1, cyAt = 0.5, fill = null }) {
+export default function MarketUniverse({ progress, label = true, parallax = false, scale = 1, cyAt = 0.5, fill = null, anchor = null }) {
   const wrap = useRef(null), canvas = useRef(null);
   const st = useRef({ yaw: -0.75, last: 0, seen: true, t: 0, cam: null, mx: 0, my: 0 });
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -115,7 +115,9 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
     const c = canvas.current, x = c.getContext('2d'), s = st.current;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = Math.round(size.w * dpr); c.height = Math.round(size.h * dpr);
-    const cx = size.w / 2, cy0 = size.h * cyAt, R0 = Math.min(size.w * 0.22, size.h * 0.26) * scale;
+    const cx = size.w / 2, R0 = Math.min(size.w * 0.22, size.h * 0.26) * scale;
+    // anchor: put the centre so the cube and the ring (which reach ~1.15 radii below it) end this many px above the bottom
+    const cy0 = anchor == null ? size.h * cyAt : size.h - anchor - 1.15 * R0;
 
     let raf;
     const frame = (now) => {
@@ -133,7 +135,7 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
       const yaw = s.yaw + s.mx * 0.5, pit = pitch + s.my * 0.25;
       // grow only as far as the screen allows (the cloud reaches higher above its centre than below): keep 28px clear of the scene's top and the screen's sides
       const room = (want, perR, up, halfW) => Math.max(1, Math.min(want, (cy0 + perR * R0 - 28) / ((perR + up) * R0), (size.w / 2 - 28) / (halfW * R0)));
-      const f0 = fill ? room(fill.cloud, 0.54, 0.8, 0.8) : 1, f1 = fill ? room(fill.ring, 1.1, 1.1, 1.1) : 1;
+      const f0 = fill ? room(fill.cloud, 0.54, 0.8, 1.1) : 1, f1 = fill ? room(fill.ring, 1.1, 1.1, 1.1) : 1;
       const big = lerp(f0, 1, k1), R = R0 * zoom * big, ringR = R0 * 0.98 * lerp(1, f1, k3);
       // lift by however much the bigger shape would otherwise reach down past its normal size (0.54 radii: the cloud's lowest point)
       const cy = cy0 - (1 - k1) * 0.54 * R0 * (f0 - 1) - k3 * R0 * 0.98 * (f1 - 1);
@@ -248,7 +250,7 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [size, reduce, dots, picks, pickIdx, ZONE, center, sprites, progress, label, scale, cyAt, fill?.cloud, fill?.ring]);
+  }, [size, reduce, dots, picks, pickIdx, ZONE, center, sprites, progress, label, scale, cyAt, anchor, fill?.cloud, fill?.ring]);
 
   return (
     <Box ref={wrap} sx={{ position: 'absolute', inset: 0 }}>

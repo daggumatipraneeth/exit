@@ -103,7 +103,7 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
       const e = reduce ? 1 : 1 - Math.exp(-dt * 2.6);
       s.k.pick = lerp(s.k.pick, md === 'cloud' ? 0 : 1, e);
       s.k.ring = lerp(s.k.ring, md === 'invest' ? 1 : 0, e);
-      const grow = reduce ? 1 : ease((s.t - 0.15) / 2);
+      const grow = reduce ? 1 : ease((s.t - 0.3) / 3); // draws itself in over 3s, unhurried
       const ring = ease(s.k.ring), pick = s.k.pick;
       const yaw = Math.sin(t * 0.15) * 0.28 + s.mx * 0.5 - 0.15, pit = 0.22 + s.my * 0.25;
       const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pit), spt = Math.sin(pit);

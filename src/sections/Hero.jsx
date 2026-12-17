@@ -4,9 +4,15 @@ import { m, useReducedMotion } from 'framer-motion';
 import { offices, stats, tradeLive, tradeUrl } from '../config';
 import FundedCard from '../components/FundedCard';
 import HeroRibbon from '../components/HeroRibbon';
+import { hold } from '../components/pace';
+import { keyframes } from '@emotion/react';
 import { ink } from '../theme';
 
 const ease = [0.22, 1, 0.36, 1];
+// the opening fade runs as a CSS animation on the graphics chip, so it stays smooth even while the phone is busy
+// starting everything else; with reduced motion it simply isn't there
+const rise = (px) => keyframes`from { opacity: 0; transform: translateY(${px}px); } to { opacity: 1; transform: none; }`;
+const enter = (px, delay = 0, dur = 0.9) => ({ willChange: 'opacity, transform', animation: `${rise(px)} ${dur}s cubic-bezier(.22,1,.36,1) ${delay}s both`, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } });
 const green = '#0B7A53';
 const gold = '#B8913F';
 const rule = '1px solid rgba(18,40,74,.12)';
@@ -52,7 +58,7 @@ function Doors({ mode, setHover }) {
 const NARROW = '1/!:|', WIDE = '%#@', MID = '0<>=+*$';
 const glyphFor = (c) => { const g = /[iltfjrI.,']/.test(c) ? NARROW : /[mwMW]/.test(c) ? WIDE : MID; return g[Math.floor(Math.random() * g.length)]; };
 // starts once the headline has faded in and the page has loaded, so only one thing moves at a time
-function Decode({ text, go, per = 60 }) {
+function Decode({ text, go, onDone, per = 52 }) {
   const reduce = useReducedMotion();
   const [done, setDone] = useState(reduce ? text.length : 0);
   // the symbols only change on the scramble's own clock, so nothing else re-rendering the hero can shuffle them
@@ -60,15 +66,15 @@ function Decode({ text, go, per = 60 }) {
   useEffect(() => {
     if (reduce || !go) return; // until the fade-in has finished, the symbols hold still
     // ...and until the page has finished loading, so the phone isn't busy with anything else when it plays.
-    // About 14 updates a second: calm enough to read as a scramble, and a fraction of the work of one per screen refresh.
+    // About 20 updates a second: quick enough to read as a scramble, and a fraction of the work of one per screen refresh.
     let id;
     const start = () => {
       const t0 = performance.now();
       id = setInterval(() => {
         const d = Math.floor((performance.now() - t0) / per);
         setDone(d); setGlyphs([...text].map(glyphFor));
-        if (d > text.length) clearInterval(id);
-      }, 70);
+        if (d > text.length) { clearInterval(id); onDone?.(); }
+      }, 50);
     };
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
     return () => { clearInterval(id); removeEventListener('load', start); };
@@ -92,7 +98,15 @@ const intro = { fontSize: { xs: '2.15rem', sm: '3.2rem', md: 'clamp(3rem, 4.4vw,
 
 export default function Hero() {
   const reduce = useReducedMotion();
-  const [faded, setFaded] = useState(false);
+  const [faded, setFaded] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // the ribbon waits until the headline has faded in and unscrambled: one animation at a time
+  const [decoded, setDecoded] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    if (decoded) return;
+    const release = hold();
+    const t = setTimeout(release, 8000); // never hold the page hostage if the sequence is interrupted
+    return () => { clearTimeout(t); release(); };
+  }, [decoded]);
   const scene = useRef({ current: 'picks' }).current;
   const [step, setStep] = useState(reduce ? 'picks' : 'cloud');
   const [hover, setHover] = useState(null);
@@ -125,9 +139,8 @@ export default function Hero() {
         {/* the words: a headline and two doors, nothing else */}
         <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 3, flex: 'none', pt: { xs: 13, md: '13vh' }, textAlign: 'center' }}>
           {/* an introduction, said the way a person would: who we are, then what that means for you */}
-          <Box component={m.div} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} onAnimationComplete={() => setFaded(true)}
-            sx={{ maxWidth: { xs: 360, sm: 680, md: 1200 }, mx: 'auto', textShadow: '0 0 40px #fff, 0 0 18px #fff' }}>
-            <Typography variant="h1" component="h1" sx={{ ...intro, color: ink }}>The market rewards discipline.<br /><Decode text="Our AI never breaks it." go={faded} /></Typography>
+          <Box sx={{ ...enter(24, 0, 0.8), maxWidth: { xs: 360, sm: 680, md: 1200 }, mx: 'auto', textShadow: '0 0 40px #fff, 0 0 18px #fff' }}>
+            <Typography variant="h1" component="h1" sx={{ ...intro, color: ink }}>The market rewards discipline.<br /><Decode text="Our AI never breaks it." go={faded} onDone={() => setTimeout(() => setDecoded(true), 300)} /></Typography>
             <Typography component="p" sx={{ mt: { xs: 2, md: 3.5 }, fontSize: { xs: 17, sm: 26, md: 36 }, fontWeight: 600, lineHeight: 1.15, letterSpacing: '-0.03em', color: '#0B7A53', textWrap: 'balance' }}>
               Welcome to Exit, an AI‑powered quant trading firm.
             </Typography>
@@ -135,7 +148,8 @@ export default function Hero() {
               Every call starts with a model, not a mood.
             </Typography>
           </Box>
-          <Box component={m.div} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6, ease }} sx={{ mt: { xs: 4, md: 5 } }}>
+          {/* the button follows the headline; when it has landed, the words unscramble */}
+          <Box onAnimationEnd={() => setTimeout(() => setFaded(true), 100)} sx={{ ...enter(16, 0.6, 0.6), mt: { xs: 4, md: 5 } }}>
             {tradeLive ? <Doors mode={mode} setHover={onHover} /> : (
               <Button size="large" variant="contained" href="#contact" sx={{ py: 1.8, px: 4, fontSize: 17 }}>Book a free consultation</Button>
             )}
@@ -164,7 +178,7 @@ export default function Hero() {
           </Typography>
           <Box component="a" href="#model" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, fontSize: 13.5, fontWeight: 600, color: ink, textDecoration: 'none' }}>
             How the model picks
-            <Box component={m.span} animate={reduce ? {} : { y: [0, 4, 0] }} transition={{ delay: 2.6, duration: 1.8, repeat: 5 }} sx={{ display: 'inline-block' }}>↓</Box>
+            <Box component={m.span} animate={reduce ? {} : { y: [0, 4, 0] }} transition={{ delay: 9, duration: 1.8, repeat: 5 }} sx={{ display: 'inline-block' }}>↓</Box>
           </Box>
         </Container>
       </Box>

@@ -35,10 +35,15 @@ function useLegalPage() {
 
 export default function App() {
   const legal = useLegalPage();
-  // start fetching the lower half as soon as the page has loaded, before anyone scrolls to it
+  // fetch the lower half once the opening sequence has played (about 9s), or straight away if the visitor touches,
+  // scrolls or taps first, or arrived on a link to a section
   useEffect(() => {
-    const go = () => setTimeout(loadLower, 300);
-    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    if (window.location.hash.length > 2) { loadLower(); return; }
+    const evs = ['pointerdown', 'scroll', 'keydown'];
+    const go = () => { clearTimeout(t); evs.forEach((e) => removeEventListener(e, go)); loadLower(); };
+    const t = setTimeout(go, 9000);
+    evs.forEach((e) => addEventListener(e, go, { once: true, passive: true }));
+    return () => { clearTimeout(t); evs.forEach((e) => removeEventListener(e, go)); };
   }, []);
   return (
     <>

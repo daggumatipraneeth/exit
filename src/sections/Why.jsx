@@ -9,6 +9,7 @@ import SavingsIcon from '@mui/icons-material/SavingsRounded';
 import BalanceIcon from '@mui/icons-material/BalanceRounded';
 import { m, useMotionValueEvent, useScroll } from 'framer-motion';
 import { inr } from '../finance';
+import { offices } from '../config';
 import { accent, accentBright as bright, ink, mist, navy } from '../theme';
 
 const rule = '1px solid rgba(18,40,74,.12)';
@@ -20,7 +21,7 @@ const ease = [0.22, 1, 0.36, 1];
 const pillars = [
   [InsightsIcon, 'Research first', 'Every suggestion is backed by research on the company and the market. No tips, no noise.'],
   [VisibilityIcon, 'Nothing hidden', 'Clear fees, clear reasons, clear reports. You always know what you own and why.'],
-  [PersonIcon, 'One advisor who knows you', 'The same person every time, at our offices in Guntur, Ongole and Hyderabad.'],
+  [PersonIcon, 'One advisor who knows you', `The same person every time, at our offices in ${offices.map((o) => o.city).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`],
   [VerifiedIcon, 'Honest about risk', 'We explain the downside before the upside, and never promise guaranteed returns.'],
 ];
 
@@ -99,7 +100,7 @@ function Feature() {
       </Box>
 
       {/* top padding leaves room for the labels above the line */}
-      <Box sx={{ position: 'relative', mt: 'auto', pt: { xs: 7, md: 8 } }}>
+      <Box sx={{ position: 'relative', mt: 'auto', pt: { xs: 6, md: 8 } }}>
         <Box sx={{ position: 'relative', height: { xs: 170, md: 230 } }}>
           <Box component="svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}>
             <defs>
@@ -252,11 +253,11 @@ export default function Why() {
   return (
     <Box id="why" component="section" sx={{ py: { xs: 10, md: 14 }, bgcolor: mist, scrollMarginTop: 64 }}>
       <Container maxWidth="xl">
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '7fr 5fr' }, gap: 2.5 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '7fr 5fr' }, gap: 3 }}>
           <Feature />
           <PlanSample />
         </Box>
-        <Box sx={{ mt: { xs: 5, md: 8 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }, gap: 2.5 }}>
+        <Box sx={{ mt: { xs: 5, md: 8 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }, gap: 3 }}>
           {pillars.map(([Icon, title, text]) => <Pillar key={title} Icon={Icon} title={title} text={text} />)}
         </Box>
 

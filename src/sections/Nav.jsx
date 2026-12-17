@@ -3,8 +3,10 @@ import { AppBar, Toolbar, Box, Button, IconButton, Drawer, List, ListItemButton,
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { ink } from '../theme';
+import { tradeUrl } from '../config';
 
 export const links = [
+  ['Funded Account', '#funded'],
   ['Services', '#services'],
   ['Why Exit', '#why'],
   ['SIP Calculator', '#calculator'],
@@ -31,20 +33,20 @@ export default function Nav() {
             <Box component="img" src="media/Exit256.png" alt="Exit" sx={{ height: { xs: 34, md: 40 } }} />
           </Box>
           <Box sx={{ flex: 1 }} />
-          <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5, mr: 2 }}>
+          <Box sx={{ display: { xs: 'none', lg: 'flex' }, gap: 0.5, mr: 2 }}>
             {links.map(([label, href]) => (
-              <Button key={href} href={href} color="inherit" sx={{ fontWeight: 500, px: 1.5, '&:hover': { bgcolor: 'rgba(18,40,74,.05)' } }}>
+              <Button key={href} href={href} color="inherit" sx={{ fontWeight: 500, px: 1.5, whiteSpace: 'nowrap', '&:hover': { bgcolor: 'rgba(18,40,74,.05)' } }}>
                 {label}
               </Button>
             ))}
           </Box>
-          <Button color="inherit" href="portal.html" sx={{ display: { xs: 'none', sm: 'inline-flex' }, mr: 1, fontWeight: 500 }}>
+          <Button color="inherit" href={`${tradeUrl}/signin`} sx={{ display: { xs: 'none', sm: 'inline-flex' }, mr: 1, fontWeight: 500 }}>
             Login
           </Button>
-          <Button variant="contained" href="#contact" sx={{ display: { xs: 'none', sm: 'inline-flex' }, py: 1 }}>
+          <Button variant="contained" href="#contact" sx={{ display: { xs: 'none', sm: 'inline-flex' }, py: 1, whiteSpace: 'nowrap' }}>
             Book consultation
           </Button>
-          <IconButton sx={{ display: { md: 'none' }, ml: 1, color: ink }} onClick={() => setOpen(true)} aria-label="Open menu">
+          <IconButton sx={{ display: { lg: 'none' }, ml: 1, color: ink }} onClick={() => setOpen(true)} aria-label="Open menu">
             <MenuIcon />
           </IconButton>
         </Toolbar>
@@ -63,7 +65,7 @@ export default function Nav() {
         </List>
         <Box sx={{ p: 3, mt: 'auto' }}>
           <Button fullWidth variant="contained" href="#contact" onClick={() => setOpen(false)}>Book consultation</Button>
-          <Button fullWidth variant="outlined" href="portal.html" sx={{ mt: 1.5, borderColor: 'rgba(18,40,74,.25)' }}>Login</Button>
+          <Button fullWidth variant="outlined" href={`${tradeUrl}/signin`} sx={{ mt: 1.5, borderColor: 'rgba(18,40,74,.25)' }}>Login</Button>
         </Box>
       </Drawer>
     </AppBar>

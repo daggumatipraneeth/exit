@@ -35,7 +35,7 @@ export const legalDocs = {
         'The Exit name, logo and the content of this website belong to Exit. You may view and print pages for personal use.',
       ]],
       ['Law and disputes', [
-        'These terms are governed by the laws of India. Courts at Guntur, Andhra Pradesh have jurisdiction. Disputes under a client agreement follow the dispute clause in that agreement.',
+        'These terms are governed by the laws of India. Courts at Hyderabad, Telangana have jurisdiction. Disputes under a client agreement follow the dispute clause in that agreement.',
       ]],
       ['Changes and contact', [
         `We may update these terms; the date above shows the latest version. Questions: ${contact}.`,

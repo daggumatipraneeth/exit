@@ -12,16 +12,16 @@ export default function Offices() {
     <Box id="offices" component="section" sx={{ py: { xs: 10, md: 16 }, scrollMarginTop: 64 }}>
       <Container maxWidth="xl">
         <SectionHeading title="Visit us in person" subtitle="Walk in for a conversation about your money. No appointment needed." />
-        <Box sx={{ display: 'grid', gap: { xs: 3, md: 3 }, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' } }}>
+        <Box sx={{ display: 'grid', gap: { xs: 3, md: 3 }, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
           {offices.map((o) => (
             <Box key={o.city} sx={{ bgcolor: '#fff', borderRadius: 6, border: '1px solid rgba(18,40,74,.06)', overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 30px 60px -40px rgba(10,24,48,.4)' }}>
               <Box component="iframe" title={`${o.city} office map`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(o.mapQuery)}&z=15&output=embed`}
                 sx={{ display: 'block', border: 0, width: '100%', height: { xs: 200, md: 220 }, bgcolor: '#EEF1F0' }} />
               <Box sx={{ p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', gap: 2 }}>
+                <Stack direction="column-reverse" sx={{ alignItems: 'flex-start', gap: 1 }}>
                   <Typography variant="h3" sx={{ fontSize: { xs: 26, md: 28 } }}>{o.city}</Typography>
-                  <Box sx={{ px: 1.2, py: 0.3, borderRadius: 99, fontSize: 12.5, fontWeight: 600, bgcolor: o.tag === 'Head Office' ? 'rgba(15,157,107,.1)' : mist, color: o.tag === 'Head Office' ? accent : 'text.secondary' }}>{o.tag}</Box>
+                  <Box sx={{ px: 1.2, py: 0.3, borderRadius: 99, fontSize: 12.5, fontWeight: 600, bgcolor: o.tag === 'Registered Office' ? 'rgba(15,157,107,.1)' : mist, color: o.tag === 'Registered Office' ? accent : 'text.secondary' }}>{o.tag}</Box>
                 </Stack>
                 <Typography color="text.secondary" sx={{ mt: 1.5, lineHeight: 1.7 }}>{o.address}</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{o.hours}</Typography>

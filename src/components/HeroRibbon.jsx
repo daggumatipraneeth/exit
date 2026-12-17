@@ -69,6 +69,32 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
     const narrow = size.w < 900; // phones and portrait tablets: the ribbon is centred in the space under the text
     const cx = size.w / 2, cy = size.h * (narrow ? 0.5 : cyAt), R = (narrow ? Math.min(size.w * 0.34, size.h * 0.6) : Math.min(size.w * 0.2, size.h * 0.3)) * scale, F = 5;
 
+    // the parts that hardly change are drawn once into their own layers and copied in each frame
+    const layer = (w, h) => { const l = document.createElement('canvas'); l.width = Math.round(w * dpr); l.height = Math.round(h * dpr); const lx = l.getContext('2d'); lx.scale(dpr, dpr); return [l, lx]; };
+    const step = narrow ? 56 : 72;
+    // the chart grid's rows and price labels: still
+    const [rows, rx] = layer(size.w, size.h);
+    rx.lineWidth = 1; rx.font = '500 10px Inter, sans-serif'; rx.textAlign = 'right';
+    for (let gy = size.h - step * 0.6; gy > size.h * 0.28; gy -= step) {
+      const a = 0.03 + 0.07 * (gy / size.h) ** 1.5;
+      rx.strokeStyle = `rgba(18,40,74,${a})`;
+      rx.beginPath(); rx.moveTo(0, gy); rx.lineTo(size.w, gy); rx.stroke();
+      if (gy > size.h * 0.42 && gy < size.h * 0.74) {
+        rx.fillStyle = `rgba(18,40,74,${a * 4})`;
+        rx.fillText((24000 + Math.round((size.h - gy) / step) * 250).toLocaleString('en-IN'), size.w - 12, gy - 5);
+      }
+    }
+    // its columns, one step wider than the screen so the drift can slide them left
+    const [cols, colx] = layer(size.w + step, size.h);
+    const vg = colx.createLinearGradient(0, size.h * 0.3, 0, size.h);
+    vg.addColorStop(0, 'rgba(18,40,74,0)'); vg.addColorStop(1, 'rgba(18,40,74,.07)');
+    colx.strokeStyle = vg; colx.lineWidth = 1; colx.beginPath();
+    for (let gx = 0; gx < size.w + step; gx += step) { colx.moveTo(gx, size.h * 0.3); colx.lineTo(gx, size.h); }
+    colx.stroke();
+    // the ghost ribbons move very slowly, so they are redrawn ten times a second, not every frame
+    const [ghosts, gx2] = layer(size.w, size.h);
+    let ghostAt = -1e9;
+
     let raf;
     const pace = pacer();
     const draw = (now) => {
@@ -91,8 +117,9 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
 
       // the centre line and a frame that twists along it
       const path = (u) => { const a = pricePath(u, t), b = ringPath(u, t); return a.map((v, i) => lerp(v, b[i], ring)); };
-      const frames = Array.from({ length: SEG + 1 }, (_, i) => {
-        const u = i / SEG, p = path(u), T = norm(sub(path(Math.min(1, u + 0.004)), path(Math.max(0, u - 0.004))));
+      const P = Array.from({ length: SEG + 1 }, (_, i) => path(i / SEG));
+      const frames = P.map((p, i) => {
+        const u = i / SEG, T = norm(sub(P[Math.min(SEG, i + 1)], P[Math.max(0, i - 1)]));
         let N = norm(cross(T, [0, 0, 1])); if (!isFinite(N[0])) N = [0, 1, 0];
         const B = cross(T, N);
         const th = u * Math.PI * 1.6 + t * 0.35;
@@ -106,37 +133,30 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
       x.lineCap = 'round';
 
       // the surface it moves on: a chart grid that drifts left like time passing, fainter toward the headline
-      const step = narrow ? 56 : 72, drift = (t * 8) % step;
-      x.lineWidth = 1;
-      for (let gy = size.h - step * 0.6; gy > size.h * 0.28; gy -= step) {
-        const a = 0.03 + 0.07 * (gy / size.h) ** 1.5;
-        x.strokeStyle = `rgba(18,40,74,${a})`;
-        x.beginPath(); x.moveTo(0, gy); x.lineTo(size.w, gy); x.stroke();
-        if (gy > size.h * 0.42 && gy < size.h * 0.74) {
-          x.fillStyle = `rgba(18,40,74,${a * 4})`; x.font = '500 10px Inter, sans-serif'; x.textAlign = 'right';
-          x.fillText((24000 + Math.round((size.h - gy) / step) * 250).toLocaleString('en-IN'), size.w - 12, gy - 5);
-        }
-      }
-      const vg = x.createLinearGradient(0, size.h * 0.3, 0, size.h);
-      vg.addColorStop(0, 'rgba(18,40,74,0)'); vg.addColorStop(1, 'rgba(18,40,74,.07)');
-      x.strokeStyle = vg;
-      for (let gx = -drift; gx < size.w; gx += step) { x.beginPath(); x.moveTo(gx, size.h * 0.3); x.lineTo(gx, size.h); x.stroke(); }
+      const drift = (t * 8) % step;
+      x.drawImage(rows, 0, 0, size.w, size.h);
+      x.drawImage(cols, -drift, 0, size.w + step, size.h);
 
       // ghost ribbons: other markets, edge to edge behind the main one
-      [[0.62, 0.18, 1.3, 'rgba(15,122,83,'], [0.5, -0.16, 2.1, 'rgba(184,145,63,'], [0.82, 0.1, 0.4, 'rgba(18,40,74,']].forEach(([base, amp, ph, col], gi) => {
-        for (let j = 0; j < 9; j++) {
-          const off = (j - 4) * (narrow ? 3 : 4.5);
-          x.strokeStyle = `${col}${(0.1 - Math.abs(j - 4) * 0.018) * grow})`; x.lineWidth = 0.8;
-          x.beginPath();
-          for (let i = 0; i <= 80; i++) {
-            const u = i / 80, px = lerp(-20, size.w + 20, u);
-            const py = size.h * (base - 0.18 * u * (gi === 1 ? 1 : 0.5)) + size.h * amp * 0.35 * Math.sin(u * 6 + ph + t * 0.12)
-              + off * (1 + Math.sin(u * 4 + ph + j * 0.2 + t * 0.2));
-            if (i) x.lineTo(px, py); else x.moveTo(px, py);
+      if (now - ghostAt > 100) {
+        ghostAt = now;
+        gx2.clearRect(0, 0, size.w, size.h); gx2.lineWidth = 0.8;
+        [[0.62, 0.18, 1.3, 'rgba(15,122,83,'], [0.5, -0.16, 2.1, 'rgba(184,145,63,'], [0.82, 0.1, 0.4, 'rgba(18,40,74,']].forEach(([base, amp, ph, col], gi) => {
+          for (let j = 0; j < 9; j++) {
+            const off = (j - 4) * (narrow ? 3 : 4.5);
+            gx2.strokeStyle = `${col}${(0.1 - Math.abs(j - 4) * 0.018) * grow})`;
+            gx2.beginPath();
+            for (let i = 0; i <= 80; i++) {
+              const u = i / 80, px = lerp(-20, size.w + 20, u);
+              const py = size.h * (base - 0.18 * u * (gi === 1 ? 1 : 0.5)) + size.h * amp * 0.35 * Math.sin(u * 6 + ph + t * 0.12)
+                + off * (1 + Math.sin(u * 4 + ph + j * 0.2 + t * 0.2));
+              if (i) gx2.lineTo(px, py); else gx2.moveTo(px, py);
+            }
+            gx2.stroke();
           }
-          x.stroke();
-        }
-      });
+        });
+      }
+      x.drawImage(ghosts, 0, 0, size.w, size.h);
 
       const shown = Math.floor(SEG * grow);
       const spine = frames.slice(0, shown + 1).map((f) => proj(f.p));
@@ -155,7 +175,8 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
         const v = (j / (THREADS - 1)) * 2 - 1;
         x.globalAlpha = 0.34 * (1 - Math.abs(v) * 0.55);
         x.beginPath();
-        for (let i = 0; i <= shown; i++) {
+        // every other point is plenty for a thread this thin; the last point is always included
+        for (let i = 0; i <= shown; i = i < shown && i + 2 > shown ? shown : i + 2) {
           const f = frames[i], [px, py] = proj([f.p[0] + f.dir[0] * v, f.p[1] + f.dir[1] * v, f.p[2] + f.dir[2] * v]);
           if (i) x.lineTo(px, py); else x.moveTo(px, py);
         }

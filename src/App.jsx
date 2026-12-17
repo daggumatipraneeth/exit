@@ -1,18 +1,19 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import Nav from './sections/Nav';
 import Hero from './sections/Hero';
 import Services from './sections/Services';
 import Why from './sections/Why';
-import SipCalculator from './sections/SipCalculator';
-import RiskQuiz from './sections/RiskQuiz';
 import FundedChallenge from './sections/FundedChallenge';
 import QuantStory from './sections/QuantStory';
 import { tradeLive } from './config';
-import Offices from './sections/Offices';
-import Contact from './sections/Contact';
 import Footer from './sections/Footer';
 import Legal, { legalDocs } from './sections/Legal';
 import FloatingActions from './components/FloatingActions';
+
+// The lower half of the page (calculator, quiz, offices with their maps, the contact form) is fetched in the background
+// once the first screen is up, so the first load on a slow phone carries only what it shows.
+const loadLower = () => import('./sections/Lower');
+const Lower = lazy(loadLower);
 
 // #/terms, #/privacy and #/risk show a legal page; any other hash is a section of the home page.
 function useLegalPage() {
@@ -34,6 +35,11 @@ function useLegalPage() {
 
 export default function App() {
   const legal = useLegalPage();
+  // start fetching the lower half as soon as the page has loaded, before anyone scrolls to it
+  useEffect(() => {
+    const go = () => setTimeout(loadLower, 300);
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  }, []);
   return (
     <>
       <Nav />
@@ -44,10 +50,8 @@ export default function App() {
           <QuantStory />
           <Services />
           <Why />
-          <SipCalculator />
-          <RiskQuiz />
-          <Offices />
-          <Contact />
+          {/* holds the space while it loads, so the page doesn't jump */}
+          <Suspense fallback={<div style={{ minHeight: '300vh' }} />}><Lower /></Suspense>
         </main>
       )}
       <Footer />

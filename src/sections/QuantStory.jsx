@@ -26,7 +26,7 @@ function useStepScroll(ref, n) {
     // where a move in direction dir (1 down, -1 up) should go from here; null leaves it to the browser
     const target = (dir) => {
       const g = geo(), y = scrollY, below = el.offsetTop + el.offsetHeight - 64; // Services, under the header
-      if (y < g.top) return dir > 0 && y >= g.top - 2 * innerHeight ? g.t[0] : null; // the screen above (the hero): one move brings in step 1
+      if (y < g.top) return null; // above the story the page scrolls as normal
       if (y > g.end) return dir < 0 && y <= below + 2 ? g.t[n - 1] : null; // just below: one move back to the last step
       // inside: the next step, or past either end, out to the screen above or to Services
       const slack = (g.t[1] - g.t[0]) / 4; // a step that landed a little off still counts as that step
@@ -68,7 +68,7 @@ function useStepScroll(ref, n) {
       // (only right after a swipe or wheel move: a link's own scroll passes straight through)
       if (performance.now() > busy && touchY == null && performance.now() - flungAt < 2500) {
         // an instant jump to where it is now ends the phone's fling, then glide to the step
-        const halt = (t) => { const html = document.documentElement; html.style.overflow = 'hidden'; window.scrollTo({ top: y0, behavior: 'instant' }); requestAnimationFrame(() => { html.style.overflow = ''; go(t); }); };
+        const halt = (t) => { const html = document.documentElement; html.style.overflow = 'hidden'; window.scrollTo({ top: y0, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(() => { html.style.overflow = ''; go(t); })); };
         if (from < g0.top && y0 >= g0.top) return halt(g0.t[0]);
         if (from > g0.end && y0 <= g0.end) return halt(g0.t[n - 1]);
       }

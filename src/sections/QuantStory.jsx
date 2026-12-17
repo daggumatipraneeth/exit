@@ -38,7 +38,8 @@ export default function QuantStory() {
 
   return (
     <Box ref={ref} id="model" component="section" aria-label="How our model picks stocks" sx={{ position: 'relative', height: `${steps.length * 90 + 40}vh` }}>
-      <Box sx={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden',
+      {/* the visible screen's height (svh): on phones 100vh also counts the space behind the address bar, which hid the bottom of the text */}
+      <Box sx={{ position: 'sticky', top: 0, height: '100vh', '@supports (height: 100svh)': { height: '100svh' }, overflow: 'hidden',
         background: '#fff' }}>
         {/* the scene takes the right of the screen on desktop and the whole screen behind the text on phones */}
         <Box ref={scene} sx={{ position: 'absolute', top: { xs: 64, md: 0 }, bottom: { xs: till ? `calc(100% - ${till + 40}px)` : '38%', md: 0 }, left: { xs: 0, md: '34%' }, right: 0 }}>

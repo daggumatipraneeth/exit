@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import { useReducedMotion } from 'framer-motion';
-import { pacer, pixelRatio } from './pace';
+import { runLoop, pixelRatio } from './pace';
 
 // The market as the model sees it. One scene, driven by `progress` (a ref holding 0..1):
 //   0.0  the whole market as a loose constellation over a floor grid
@@ -67,7 +67,7 @@ const FRAME = cube([-1, -1, -1], [1, 1, 1]);
 
 // lit spheres (and a soft halo), drawn once and stamped for every stock
 function sprite(stops, glow) {
-  const s = 64, c = document.createElement('canvas'); c.width = c.height = s;
+  const s = 24, c = document.createElement('canvas'); c.width = c.height = s; // drawn a few px wide, so small is cheap and enough
   const x = c.getContext('2d');
   if (glow) {
     const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
@@ -104,7 +104,7 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
     ro.observe(wrap.current);
-    const io = new IntersectionObserver(([e]) => { st.current.seen = e.isIntersecting; });
+    const io = new IntersectionObserver(([e]) => { st.current.seen = e.isIntersecting; if (e.isIntersecting) st.current.wake?.(); });
     io.observe(wrap.current);
     const onMove = (e) => { st.current.mx = e.clientX / window.innerWidth - 0.5; st.current.my = e.clientY / window.innerHeight - 0.5; };
     if (parallax) window.addEventListener('pointermove', onMove);
@@ -120,8 +120,9 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
     // anchor: put the centre so the cube and the ring (which reach ~1.15 radii below it) end this many px above the bottom
     const cy0 = anchor == null ? size.h * cyAt : size.h - anchor - 1.15 * R0;
 
-    let raf;
-    const pace = pacer();
+    // phones show every other stock (all the picks stay): half the dots to draw, and the cloud still reads as a market
+    const shown = dots.map((d, i) => size.w >= 900 || !!d.pick || i % 2 === 0);
+
     const draw = (now) => {
       const dt = Math.min(0.05, (now - (s.last || now)) / 1000); s.last = now;
       s.t += dt;
@@ -194,7 +195,8 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
         x.lineWidth = 0.7;
         // nearer lines are darker: sort them into four depth bands and draw each band in one go, not one stroke per line
         const bands = [[], [], [], []];
-        dots.forEach((d, i) => d.near.forEach((j) => {
+        dots.forEach((d, i) => shown[i] && d.near.forEach((j) => {
+          if (!shown[j]) return;
           const z = (pts[i][2] + pts[j][2]) / 2;
           bands[clamp(Math.floor((z + 1) * 1.6), 0, 3)].push(i, j);
         }));
@@ -229,7 +231,7 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
       }
 
       // every stock, far ones first, lit, with depth fog
-      const order = pts.map((_, i) => i).sort((a, b) => pts[b][2] - pts[a][2]);
+      const order = pts.map((_, i) => i).filter((i) => shown[i]).sort((a, b) => pts[b][2] - pts[a][2]);
       order.forEach((i) => {
         const d = dots[i], [px, py, pz, k] = pts[i];
         const fog = clamp(1 - (pz + 1) * 0.3, 0.25, 1);
@@ -257,16 +259,7 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
         x.fillStyle = `rgba(${ink},${0.6 * a})`; x.font = '500 14px Inter, system-ui, sans-serif'; x.fillText('picks, sized to your risk', cx, cy + 34);
       }
     };
-    const frame = (now) => {
-      raf = requestAnimationFrame(frame);
-      if (!s.seen) { s.last = 0; return; }
-      if (!pace.due(now, s.last)) return;
-      const t0 = performance.now();
-      draw(now);
-      pace.took(performance.now() - t0);
-    };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return runLoop(s, draw);
   }, [size, reduce, dots, picks, pickIdx, ZONE, center, sprites, progress, label, scale, cyAt, anchor, fill?.cloud, fill?.ring]);
 
   return (

@@ -51,24 +51,27 @@ function Doors({ mode, setHover }) {
 const GLYPHS = '01<>/=+*#%${}';
 function Decode({ text, delay = 700, per = 38 }) {
   const reduce = useReducedMotion();
-  const [out, setOut] = useState(reduce ? text : text.replace(/\S/g, '0'));
+  const [done, setDone] = useState(reduce ? text.length : 0);
+  const [, setTick] = useState(0);
   useEffect(() => {
     if (reduce) return;
-    let raf, t0;
-    const tick = (now) => {
-      t0 ??= now;
-      const done = Math.floor((now - t0 - delay) / per);
-      setOut([...text].map((c, i) => (c === ' ' || i < done ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join(''));
-      if (done <= text.length) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // about 20 updates a second is plenty for a scramble, and a fraction of the work of one per screen refresh
+    const t0 = performance.now();
+    const id = setInterval(() => {
+      const d = Math.floor((performance.now() - t0 - delay) / per);
+      setDone(d); setTick((n) => n + 1);
+      if (d > text.length) clearInterval(id);
+    }, 50);
+    return () => clearInterval(id);
   }, [text, delay, per, reduce]);
   return (
     <Box component="span" sx={{ position: 'relative', display: 'inline-block', whiteSpace: 'nowrap' }}>
-      {/* the finished words hold the space, so the line never jumps while it decodes */}
-      <Box component="span" sx={{ color: 'transparent' }}>{text}</Box>
-      <Box component="span" aria-hidden sx={{ position: 'absolute', left: 0, top: 0, fontVariantNumeric: 'tabular-nums' }}>{out}</Box>
+      {/* each letter keeps its own place; until it resolves, a symbol sits centred over it, so the line never shifts */}
+      {[...text].map((c, i) => (i < done || c === ' ' ? <span key={i}>{c}</span> : (
+        <span key={i} style={{ position: 'relative', color: 'transparent' }}>{c}
+          <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center', color: ink, opacity: 0.55 }}>{GLYPHS[Math.floor(Math.random() * GLYPHS.length)]}</span>
+        </span>
+      )))}
       <Box component={m.span} aria-hidden animate={reduce ? {} : { opacity: [1, 1, 0, 0] }} transition={{ duration: 1.1, repeat: 5, times: [0, 0.5, 0.5, 1] }}
         sx={{ position: 'absolute', left: '100%', top: '12%', ml: '0.08em', width: '0.09em', height: '0.78em', bgcolor: '#B8913F', borderRadius: '1px' }} />
     </Box>

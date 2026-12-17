@@ -120,6 +120,9 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
     // anchor: put the centre so the cube and the ring (which reach ~1.15 radii below it) end this many px above the bottom
     const cy0 = anchor == null ? size.h * cyAt : size.h - anchor - 1.15 * R0;
 
+    // phones show every other stock (all the picks stay): half the dots to draw, and the cloud still reads as a market
+    const shown = dots.map((d, i) => size.w >= 900 || !!d.pick || i % 2 === 0);
+
     const draw = (now) => {
       const dt = Math.min(0.05, (now - (s.last || now)) / 1000); s.last = now;
       s.t += dt;
@@ -192,7 +195,8 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
         x.lineWidth = 0.7;
         // nearer lines are darker: sort them into four depth bands and draw each band in one go, not one stroke per line
         const bands = [[], [], [], []];
-        dots.forEach((d, i) => d.near.forEach((j) => {
+        dots.forEach((d, i) => shown[i] && d.near.forEach((j) => {
+          if (!shown[j]) return;
           const z = (pts[i][2] + pts[j][2]) / 2;
           bands[clamp(Math.floor((z + 1) * 1.6), 0, 3)].push(i, j);
         }));
@@ -227,7 +231,7 @@ export default function MarketUniverse({ progress, label = true, parallax = fals
       }
 
       // every stock, far ones first, lit, with depth fog
-      const order = pts.map((_, i) => i).sort((a, b) => pts[b][2] - pts[a][2]);
+      const order = pts.map((_, i) => i).filter((i) => shown[i]).sort((a, b) => pts[b][2] - pts[a][2]);
       order.forEach((i) => {
         const d = dots[i], [px, py, pz, k] = pts[i];
         const fog = clamp(1 - (pz + 1) * 0.3, 0.25, 1);

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import { useReducedMotion } from 'framer-motion';
-import { pacer, pixelRatio } from './pace';
+import { runLoop, pixelRatio } from './pace';
 
 // The first-screen object: a price line turned into a ribbon of fine threads, emerald where it starts and gold
 // where it climbs, twisting slowly as it rises to the upper right like the arrow in Exit's logo.
@@ -10,7 +10,7 @@ import { pacer, pixelRatio } from './pace';
 //   'picks'  the beads light up
 //   'trade'  same as picks (the hero lays a funded card over it)
 //   'invest' the ribbon wraps into a ring and the beads spread round it: a portfolio
-const THREADS = 30, SEG = 150, BEADS = 18;
+const THREADS = 18, SEG = 150, BEADS = 18;
 const emerald = [11, 122, 83], goldC = [184, 145, 63], navyC = [18, 40, 74];
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -54,7 +54,7 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
     ro.observe(wrap.current);
-    const io = new IntersectionObserver(([e]) => { st.current.seen = e.isIntersecting; });
+    const io = new IntersectionObserver(([e]) => { st.current.seen = e.isIntersecting; if (e.isIntersecting) st.current.wake?.(); });
     io.observe(wrap.current);
     const mv = (e) => { st.current.mx = e.clientX / window.innerWidth - 0.5; st.current.my = e.clientY / window.innerHeight - 0.5; };
     window.addEventListener('pointermove', mv);
@@ -95,8 +95,6 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
     const [ghosts, gx2] = layer(size.w, size.h);
     let ghostAt = -1e9;
 
-    let raf;
-    const pace = pacer();
     const draw = (now) => {
       const dt = Math.min(0.05, (now - (s.last || now)) / 1000); s.last = now;
       s.t += dt;
@@ -214,16 +212,7 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
         x.fillStyle = '#B8913F'; x.beginPath(); x.arc(hx, hy, 4.5 * hk, 0, Math.PI * 2); x.fill();
       }
     };
-    const frame = (now) => {
-      raf = requestAnimationFrame(frame);
-      if (!s.seen) { s.last = 0; return; }
-      if (!pace.due(now, s.last)) return;
-      const t0 = performance.now();
-      draw(now);
-      pace.took(performance.now() - t0);
-    };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return runLoop(s, draw);
   }, [size, reduce, sp, mode, cyAt, scale]);
 
   return (

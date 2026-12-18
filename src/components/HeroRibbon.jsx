@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { useReducedMotion } from 'framer-motion';
 import { runLoop, pixelRatio } from './pace';
 
-// The first-screen object: a price line turned into a ribbon of fine threads, emerald where it starts and gold
+// The first-screen object: a price line turned into a ribbon of fine threads, sapphire where it starts and gold
 // where it climbs, twisting slowly as it rises to the upper right like the arrow in Exit's logo.
 // The model's picks are gold beads riding the ribbon. `mode` (a ref) says what it shows:
 //   'cloud'  the ribbon draws itself in from the left
@@ -11,7 +11,7 @@ import { runLoop, pixelRatio } from './pace';
 //   'trade'  same as picks (the hero lays a funded card over it)
 //   'invest' the ribbon wraps into a ring and the beads spread round it: a portfolio
 const THREADS = 18, SEG = 150, BEADS = 18;
-const emerald = [11, 122, 83], goldC = [184, 145, 63], navyC = [18, 40, 74];
+const sapphire = [53, 103, 170], goldC = [184, 145, 63], navyC = [18, 40, 74];
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -139,7 +139,7 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
       if (now - ghostAt > 100) {
         ghostAt = now;
         gx2.clearRect(0, 0, size.w, size.h); gx2.lineWidth = 0.8;
-        [[0.62, 0.18, 1.3, 'rgba(15,122,83,'], [0.5, -0.16, 2.1, 'rgba(184,145,63,'], [0.82, 0.1, 0.4, 'rgba(18,40,74,']].forEach(([base, amp, ph, col], gi) => {
+        [[0.62, 0.18, 1.3, 'rgba(53,103,170,'], [0.5, -0.16, 2.1, 'rgba(184,145,63,'], [0.82, 0.1, 0.4, 'rgba(18,40,74,']].forEach(([base, amp, ph, col], gi) => {
           for (let j = 0; j < 9; j++) {
             const off = (j - 4) * (narrow ? 3 : 4.5);
             gx2.strokeStyle = `${col}${(0.1 - Math.abs(j - 4) * 0.018) * grow})`;
@@ -163,8 +163,8 @@ export default function HeroRibbon({ mode, cyAt = 0.6, scale = 1 }) {
       const sweep = (a) => {
         const g = x.createLinearGradient(x0, 0, x1, 0);
         const c = (rgb, o) => `rgba(${rgb.join(',')},${a * o})`;
-        if (ring > 0.5) { g.addColorStop(0, c(emerald, 1)); g.addColorStop(0.5, c(goldC, 1)); g.addColorStop(1, c(emerald, 1)); }
-        else { g.addColorStop(0, c(navyC, 1)); g.addColorStop(0.55, c(emerald, 1)); g.addColorStop(1, c(goldC, 1)); }
+        if (ring > 0.5) { g.addColorStop(0, c(sapphire, 1)); g.addColorStop(0.5, c(goldC, 1)); g.addColorStop(1, c(sapphire, 1)); }
+        else { g.addColorStop(0, c(navyC, 1)); g.addColorStop(0.55, c(sapphire, 1)); g.addColorStop(1, c(goldC, 1)); }
         return g;
       };
       x.strokeStyle = sweep(1);

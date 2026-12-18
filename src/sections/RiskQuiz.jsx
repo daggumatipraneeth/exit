@@ -45,7 +45,7 @@ export default function RiskQuiz() {
                     {questions[step][1].map((opt, i) => (
                       <Button key={opt} onClick={() => setAnswers([...answers, i])} fullWidth
                         sx={{ justifyContent: 'flex-start', textAlign: 'left', py: 2, px: 2.5, borderRadius: 4, color: ink, fontWeight: 500, fontSize: 16,
-                          bgcolor: mist, border: '1px solid transparent', '&:hover': { borderColor: '#0B7A53', bgcolor: 'rgba(15,157,107,.06)' } }}>
+                          bgcolor: mist, border: '1px solid transparent', '&:hover': { borderColor: '#3567AA', bgcolor: 'rgba(58,109,181,.06)' } }}>
                         <Box component="span" sx={{ width: 18, height: 18, mr: 2, borderRadius: '50%', border: '1.5px solid rgba(18,40,74,.35)', flexShrink: 0 }} />
                         {opt}
                       </Button>

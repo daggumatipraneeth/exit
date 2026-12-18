@@ -41,9 +41,9 @@ export default function FundedCard({ active }) {
         role="img" aria-label="Sample Exit Trade fully funded account card"
         sx={{ position: 'relative', width: { xs: 'min(76vw, 310px)', sm: 400, lg: 460 }, aspectRatio: '1.586', borderRadius: { xs: '18px', md: '24px' }, overflow: 'hidden',
           transformStyle: 'preserve-3d', color: '#fff',
-          background: 'linear-gradient(135deg, #1A8A62 0%, #0E6A4A 45%, #074430 100%)',
-          boxShadow: '0 0 0 1px rgba(255,255,255,.18) inset, 0 50px 90px -40px rgba(7,68,48,.6), 0 18px 40px -24px rgba(7,68,48,.5)' }}>
-        {/* brushed-metal grain, a green aura, and a glare that follows the tilt */}
+          background: 'linear-gradient(135deg, #3F72B8 0%, #2A5592 45%, #17345F 100%)',
+          boxShadow: '0 0 0 1px rgba(255,255,255,.18) inset, 0 50px 90px -40px rgba(23,52,95,.6), 0 18px 40px -24px rgba(23,52,95,.5)' }}>
+        {/* brushed-metal grain, a blue aura, and a glare that follows the tilt */}
         <Box aria-hidden sx={{ position: 'absolute', inset: 0, backgroundImage: 'repeating-linear-gradient(115deg, rgba(255,255,255,.028) 0 2px, transparent 2px 7px)' }} />
         <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(70% 60% at 100% 0%, rgba(241,221,164,.28), transparent 62%)' }} />
         <Box aria-hidden component={m.div} style={{ background: glare }} sx={{ position: 'absolute', inset: 0 }} />
@@ -51,11 +51,11 @@ export default function FundedCard({ active }) {
         <Box sx={{ position: 'relative', height: '100%', p: { xs: 2.2, sm: 2.8, lg: 3.2 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
             <Stack direction="row" spacing={0.8} sx={{ alignItems: 'center' }}>
-              <Box component="img" src="media/Exit256.png" alt="" sx={{ height: { xs: 20, md: 24 }, filter: 'brightness(0) invert(1)' }} />
+              <Box component="img" src="media/exit-wordmark.svg" alt="" sx={{ height: { xs: 16, md: 19 }, filter: 'brightness(0) invert(1)' }} />
               <Typography sx={{ fontSize: { xs: 13, md: 15 }, fontWeight: 600, color: champagne }}>Trade</Typography>
             </Stack>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.7, px: 1.2, py: 0.4, borderRadius: 99, bgcolor: champagne, color: '#074430', fontSize: { xs: 11.5, md: 13 }, fontWeight: 700 }}>
-              <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#074430' }} />Funded
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.7, px: 1.2, py: 0.4, borderRadius: 99, bgcolor: champagne, color: '#17345F', fontSize: { xs: 11.5, md: 13 }, fontWeight: 700 }}>
+              <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#17345F' }} />Funded
             </Box>
           </Stack>
 

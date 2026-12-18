@@ -13,7 +13,7 @@ const ease = [0.22, 1, 0.36, 1];
 // starting everything else; with reduced motion it simply isn't there
 const rise = (px) => keyframes`from { opacity: 0; transform: translateY(${px}px); } to { opacity: 1; transform: none; }`;
 const enter = (px, delay = 0, dur = 0.9) => ({ willChange: 'opacity, transform', animation: `${rise(px)} ${dur}s cubic-bezier(.22,1,.36,1) ${delay}s both`, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } });
-const green = '#0B7A53';
+const blue = '#3567AA';
 const gold = '#B8913F';
 const rule = '1px solid rgba(18,40,74,.12)';
 
@@ -26,7 +26,7 @@ const LOOP_AFTER = 10000, LOOP_EVERY = 5000;
 
 const doors = [
   { key: 'trade', dot: gold, label: 'Trade with us', href: tradeUrl },
-  { key: 'invest', dot: green, label: 'Invest with our models', href: '#contact' },
+  { key: 'invest', dot: blue, label: 'Invest with our models', href: '#contact' },
 ];
 
 function Doors({ mode, setHover }) {
@@ -36,7 +36,7 @@ function Doors({ mode, setHover }) {
         bgcolor: 'rgba(255,255,255,.8)', backdropFilter: 'blur(14px)', boxShadow: '0 24px 60px -28px rgba(10,24,48,.45), 0 0 0 1px rgba(18,40,74,.08)' }}>
       {doors.map((d) => {
         const on = mode === d.key;
-        const fill = d.key === 'trade' ? ink : green;
+        const fill = d.key === 'trade' ? ink : blue;
         return (
           <ButtonBase key={d.key} component="a" href={d.href}
             onMouseEnter={() => setHover(d.key)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(d.key)} onBlur={() => setHover(null)}
@@ -134,14 +134,14 @@ export default function Hero() {
       <Box sx={{ position: 'relative', height: '100svh', minHeight: { xs: 640, md: 720 }, overflow: 'hidden', display: { xs: 'flex', md: 'block' }, flexDirection: 'column' }}>
         {/* the market, edge to edge */}
         <Box aria-hidden sx={{ position: 'absolute', left: '50%', top: '74.5%', width: { xs: 420, md: 620 }, height: { xs: 460, md: 720 }, transform: 'translate(-50%, -50%)', borderRadius: '50%',
-          background: 'radial-gradient(closest-side, rgba(201,165,75,.14), rgba(15,157,107,.05) 55%, transparent)' }} />
+          background: 'radial-gradient(closest-side, rgba(201,165,75,.14), rgba(58,109,181,.05) 55%, transparent)' }} />
 
         {/* the words: a headline and two doors, nothing else */}
         <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 3, flex: 'none', pt: { xs: 13, md: '13vh' }, textAlign: 'center' }}>
           {/* an introduction, said the way a person would: who we are, then what that means for you */}
           <Box sx={{ ...enter(24, 0, 0.8), maxWidth: { xs: 360, sm: 680, md: 1200 }, mx: 'auto', textShadow: '0 0 40px #fff, 0 0 18px #fff' }}>
             <Typography variant="h1" component="h1" sx={{ ...intro, color: ink }}>The market rewards discipline.<br /><Decode text="Our AI never breaks it." go={faded} onDone={() => setTimeout(() => setDecoded(true), 300)} /></Typography>
-            <Typography component="p" sx={{ mt: { xs: 2, md: 3.5 }, fontSize: { xs: 17, sm: 26, md: 36 }, fontWeight: 600, lineHeight: 1.15, letterSpacing: '-0.03em', color: '#0B7A53', textWrap: 'balance' }}>
+            <Typography component="p" sx={{ mt: { xs: 2, md: 3.5 }, fontSize: { xs: 17, sm: 26, md: 36 }, fontWeight: 600, lineHeight: 1.15, letterSpacing: '-0.03em', color: '#3567AA', textWrap: 'balance' }}>
               Welcome to Exit, an AI‑powered quant trading firm.
             </Typography>
             <Typography component="p" sx={{ mt: 1, mx: 'auto', fontSize: { xs: 16, md: 18 }, lineHeight: 1.5, color: 'text.secondary', textWrap: 'balance' }}>
@@ -190,7 +190,7 @@ export default function Hero() {
             <Box key={st.label} sx={{ pt: { xs: 2.5, md: 3.5 }, pb: { xs: 2.5, md: 0 }, px: { xs: i % 2 ? 2.5 : 0, md: i ? 4 : 0 },
               borderLeft: { xs: i % 2 ? rule : 0, md: i ? rule : 0 }, borderTop: { xs: i > 1 ? rule : 0, md: 0 } }}>
               <Typography sx={{ fontSize: { xs: 34, md: 52 }, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1, color: ink, fontVariantNumeric: 'tabular-nums' }}>
-                {st.prefix}{st.value.toLocaleString('en-IN')}<Box component="span" sx={{ color: i === 2 ? gold : green }}>{st.suffix}</Box>
+                {st.prefix}{st.value.toLocaleString('en-IN')}<Box component="span" sx={{ color: i === 2 ? gold : blue }}>{st.suffix}</Box>
               </Typography>
               <Typography sx={{ mt: 1.2, fontSize: { xs: 13, md: 14.5 }, color: 'text.secondary' }}>{st.label}</Typography>
             </Box>

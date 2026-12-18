@@ -95,7 +95,7 @@ node src/finance.check.js
 
 | | |
 |---|---|
-| Supabase organization | Exit Stock Broker (Free plan) |
+| Supabase organization | Exit Stocks Broker (Free plan) |
 | Project | `exit-portal` (`sxtndyhjvrthsvvhzdvi`), Mumbai |
 | Portal | https://exitstocks.com/portal.html |
 | Login settings | Public sign-up off; reset links go to exitstocks.com (`[remotes.production]` in `supabase/config.toml`, applied with `npx supabase config push`) |

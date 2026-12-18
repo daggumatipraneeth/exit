@@ -2,9 +2,10 @@ import { createTheme, responsiveFontSizes } from '@mui/material/styles';
 
 export const navy = '#12284A';
 export const ink = '#0A1830';
-export const accent = '#0F9D6B';
-export const accentSoft = '#A7E3C9';
-export const accentBright = '#34D399'; // accent on dark backgrounds
+// Brand accent: a softened sapphire from the glass key. Blue reads as trust; the gold accents carry prosperity.
+export const accent = '#3A6DB5';
+export const accentSoft = '#C9DAF2';
+export const accentBright = '#8DB4EE'; // accent on dark backgrounds
 export const bg = '#FFFFFF';
 export const mist = '#F3F6F5'; // alternate light section background
 export const display = '"Inter", system-ui, sans-serif';
@@ -12,6 +13,7 @@ export const display = '"Inter", system-ui, sans-serif';
 export const page = '#F3F6F9';
 export const line = '#DCE3EC';
 export const loss = '#C0392B';
+export const gain = '#0F9D6B'; // profit stays green: in trading, green means up
 
 
 export default responsiveFontSizes(

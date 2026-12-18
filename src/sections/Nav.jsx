@@ -3,7 +3,7 @@ import { AppBar, Toolbar, Box, Button, IconButton, Drawer, List, ListItemButton,
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { ink } from '../theme';
-import { tradeLive, tradeUrl } from '../config';
+import { company, tradeLive, tradeUrl } from '../config';
 
 export const links = [
   ...(tradeLive ? [['Funded Account', '#funded']] : []),
@@ -30,8 +30,8 @@ export default function Nav() {
     >
       <Container maxWidth="xl">
         <Toolbar disableGutters sx={{ height: { xs: 64, md: 76 } }}>
-          <Box component="a" href="#top" sx={{ display: 'flex' }} aria-label="Exit home">
-            <Box component="img" src="media/Exit256.png" alt="Exit" sx={{ height: { xs: 34, md: 40 } }} />
+          <Box component="a" href="#top" sx={{ display: 'flex' }} aria-label={`${company.name}, home`}>
+            <Box component="img" src="media/exit-wordmark.svg" alt="exit." sx={{ height: { xs: 27, md: 31 }, display: "block" }} />
           </Box>
           <Box sx={{ flex: 1 }} />
           <Box sx={{ display: { xs: 'none', lg: 'flex' }, gap: 0.5, mr: 2 }}>

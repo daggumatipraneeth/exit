@@ -22,14 +22,14 @@ function SipMock() {
         {[1000, 5000, 10000, 25000].map((a) => (
           <ButtonBase key={a} onClick={() => setAmt(a)} aria-pressed={amt === a}
             sx={{ flex: 1, py: 0.8, borderRadius: 99, fontSize: 13, fontWeight: 600, border: '1px solid', borderColor: amt === a ? accent : 'rgba(18,40,74,.15)',
-              bgcolor: amt === a ? 'rgba(15,157,107,.1)' : '#fff', color: amt === a ? '#0B7A53' : ink, transition: 'all .2s' }}>
+              bgcolor: amt === a ? 'rgba(58,109,181,.1)' : '#fff', color: amt === a ? '#3567AA' : ink, transition: 'all .2s' }}>
             {a >= 1000 ? `₹${a / 1000}k` : a}
           </ButtonBase>
         ))}
       </Stack>
       <Stack direction="row" sx={{ mt: 2, p: 1.5, borderRadius: 3, bgcolor: mist, justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography sx={small}>Could grow to, in 10 years</Typography>
-        <Typography component={m.span} key={amt} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} sx={{ fontWeight: 700, color: '#0B7A53', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+        <Typography component={m.span} key={amt} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} sx={{ fontWeight: 700, color: '#3567AA', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
           {inr(sipValue(amt, 10, 12))}
         </Typography>
       </Stack>
@@ -44,7 +44,7 @@ function CallMock() {
     <Box sx={panel}>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography sx={{ fontWeight: 700, color: ink }}>Sample call</Typography>
-        <Box sx={{ px: 1, py: 0.25, borderRadius: 99, bgcolor: 'rgba(15,157,107,.12)', color: '#0B7A53', fontSize: 12, fontWeight: 700 }}>Target reached</Box>
+        <Box sx={{ px: 1, py: 0.25, borderRadius: 99, bgcolor: 'rgba(58,109,181,.12)', color: '#3567AA', fontSize: 12, fontWeight: 700 }}>Target reached</Box>
       </Stack>
       <Box component="svg" viewBox="0 0 240 86" preserveAspectRatio="none" sx={{ display: 'block', width: '100%', height: 86, mt: 1.5 }}>
         <line x1="0" x2="240" y1="16" y2="16" stroke={accent} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
@@ -89,7 +89,7 @@ function TaxMock() {
   return (
     <Box sx={panel}>
       <Typography sx={small}>Tax you could save</Typography>
-      <Typography sx={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.03em', color: '#0B7A53', fontVariantNumeric: 'tabular-nums' }}>₹46,800</Typography>
+      <Typography sx={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.03em', color: '#3567AA', fontVariantNumeric: 'tabular-nums' }}>₹46,800</Typography>
       <Box sx={{ mt: 1, height: 8, borderRadius: 4, bgcolor: 'rgba(18,40,74,.08)', overflow: 'hidden' }}>
         <Box component={m.div} initial={{ width: 0 }} whileInView={{ width: '100%' }} viewport={{ once: true }} transition={{ duration: 0.6 }} sx={{ height: '100%', bgcolor: accent }} />
       </Box>
@@ -179,8 +179,8 @@ const services = [
   ['IPO, demat & trading', 'Account opening and IPO applications, tracked for you.', IpoMock],
 ];
 
-// The same green stage as the hero, so the page reads as one product.
-const stage = { position: 'relative', overflow: 'hidden', background: 'linear-gradient(150deg, #19B47F 0%, #0B7A53 55%, #075C3F 100%)' };
+// The same blue stage as the hero, so the page reads as one product.
+const stage = { position: 'relative', overflow: 'hidden', background: 'linear-gradient(150deg, #5B8BD0 0%, #3567AA 55%, #1F4479 100%)' };
 function StageDecor() {
   return (
     <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
@@ -211,7 +211,7 @@ export default function Services() {
             {services.map(([t, d], i) => (
               <Box component="li" key={t} ref={(el) => { rows.current[i] = el; }} data-i={i} onMouseEnter={() => setActive(i)}
                 sx={{ position: 'relative', py: 3, pl: 3, cursor: 'default', opacity: active === i ? 1 : 0.35, transition: 'opacity .3s' }}>
-                <Box sx={{ position: 'absolute', left: 0, top: 24, bottom: 24, width: 3, borderRadius: 2, bgcolor: active === i ? '#0B7A53' : 'rgba(18,40,74,.12)', transition: 'background-color .3s' }} />
+                <Box sx={{ position: 'absolute', left: 0, top: 24, bottom: 24, width: 3, borderRadius: 2, bgcolor: active === i ? '#3567AA' : 'rgba(18,40,74,.12)', transition: 'background-color .3s' }} />
                 <Typography sx={{ fontSize: { md: 30, lg: 38 }, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15, color: ink }}>{t}</Typography>
                 <Typography color="text.secondary" sx={{ mt: 1, fontSize: 16, lineHeight: 1.6, maxWidth: 460 }}>{d}</Typography>
               </Box>
@@ -225,7 +225,7 @@ export default function Services() {
                 <Box key={t} aria-hidden={active !== i} sx={{ gridArea: '1 / 1', position: 'relative', width: '100%', maxWidth: 460,
                   opacity: active === i ? 1 : 0, transform: active === i ? 'none' : 'translateY(14px) scale(.98)', pointerEvents: active === i ? 'auto' : 'none',
                   transition: 'opacity .35s ease, transform .45s cubic-bezier(.22,1,.36,1)' }}>
-                  <Box sx={{ p: 1.5, borderRadius: 6, bgcolor: 'rgba(255,255,255,.16)', boxShadow: '0 40px 80px -30px rgba(0,30,20,.55)' }}>
+                  <Box sx={{ p: 1.5, borderRadius: 6, bgcolor: 'rgba(255,255,255,.16)', boxShadow: '0 40px 80px -30px rgba(10,24,48,.55)' }}>
                     <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: 18, px: 1, pt: 0.5, pb: 1.5 }}>{t}</Typography>
                     <M />
                   </Box>

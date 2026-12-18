@@ -1,6 +1,6 @@
 // All business details live here. Replace the STUB values before going live.
 export const company = {
-  name: 'Exit Stock Broker Private Limited',
+  name: 'Exit Stocks Broker Private Limited',
   short: 'Exit',
   tagline: 'Build wealth with clarity. Exit with confidence.',
   phone: '+91 99890 29916', // the one number for calls and WhatsApp, shown everywhere

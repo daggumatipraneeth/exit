@@ -15,7 +15,7 @@ import { accent, accentBright as bright, ink, mist, navy } from '../theme';
 const rule = '1px solid rgba(18,40,74,.12)';
 const amber = '#B4572E';
 const gold = '#C9A54B';
-const green = '#0B7A53';
+const blue = '#3567AA';
 const ease = [0.22, 1, 0.36, 1];
 
 const pillars = [
@@ -79,7 +79,7 @@ function Feature() {
   const results = [['Stayed with the plan', lakh(market[EXIT]), bright, 'solid'], ['Sold in the fall', lakh(panic[EXIT]), '#F0A35E', 'dashed']];
   return (
     <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: 8, p: { xs: 3, md: 5 }, color: '#fff', display: 'flex', flexDirection: 'column',
-      background: `radial-gradient(70% 60% at 100% 0%, rgba(52,211,153,.22), transparent 70%), linear-gradient(160deg, ${navy}, ${ink})` }}>
+      background: `radial-gradient(70% 60% at 100% 0%, rgba(141,180,238,.22), transparent 70%), linear-gradient(160deg, ${navy}, ${ink})` }}>
       <Typography variant="h2" sx={{ fontSize: { xs: '2rem', sm: '2.6rem', md: '3.1rem' }, maxWidth: 600 }}>
         Advice that knows when to enter, and when to exit.
       </Typography>
@@ -132,7 +132,7 @@ function PlanSample() {
   return (
     <Box sx={{ bgcolor: '#fff', borderRadius: 8, boxShadow: '0 40px 80px -40px rgba(10,24,48,.35)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, px: { xs: 2.5, md: 3.5 }, py: 2, borderBottom: rule }}>
-        <Box component="img" src="media/Exit256.png" alt="" sx={{ height: 22 }} />
+        <Box component="img" src="media/exit-wordmark.svg" alt="" sx={{ height: 17 }} />
         <Typography sx={{ fontWeight: 700, color: ink, flex: 1 }}>Your investment plan</Typography>
         <Box sx={{ px: 1.2, py: 0.3, borderRadius: 99, bgcolor: mist, fontSize: 12, color: 'text.secondary' }}>Sample</Box>
       </Stack>
@@ -179,7 +179,7 @@ function PlanSample() {
           ))}
         </Stack>
       </Box>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, px: { xs: 2.5, md: 3.5 }, py: 2, bgcolor: 'rgba(15,157,107,.07)' }}>
+      <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, px: { xs: 2.5, md: 3.5 }, py: 2, bgcolor: 'rgba(58,109,181,.07)' }}>
         <Box sx={{ position: 'relative', width: 40, height: 40, flexShrink: 0, borderRadius: '50%', bgcolor: navy, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700 }}>
           A
           <Box sx={{ position: 'absolute', right: 0, bottom: 0, width: 11, height: 11, borderRadius: '50%', bgcolor: accent, border: '2px solid #fff' }} />
@@ -188,13 +188,13 @@ function PlanSample() {
           <Typography sx={{ fontWeight: 700, color: ink, fontSize: 14.5 }}>Your advisor</Typography>
           <Typography variant="body2" color="text.secondary">Next review together, in person or on a call</Typography>
         </Box>
-        <ChatIcon sx={{ color: green }} />
+        <ChatIcon sx={{ color: blue }} />
       </Stack>
     </Box>
   );
 }
 
-// A soft green light follows the cursor across the card (mouse only; nothing changes on touch screens).
+// A soft blue light follows the cursor across the card (mouse only; nothing changes on touch screens).
 const spotlight = (e) => {
   const r = e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`);
@@ -207,11 +207,11 @@ function Pillar({ Icon, title, text }) {
       sx={{ position: 'relative', borderRadius: 6, p: 3, bgcolor: '#fff', border: '1px solid rgba(18,40,74,.06)', overflow: 'hidden',
         transition: 'transform .3s ease, box-shadow .3s ease',
         '&::before': { content: '""', position: 'absolute', inset: 0, opacity: 0, transition: 'opacity .3s', pointerEvents: 'none',
-          background: 'radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgba(15,157,107,.13), transparent 60%)' },
+          background: 'radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgba(58,109,181,.13), transparent 60%)' },
         '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 30px 60px -36px rgba(10,24,48,.45)' },
         '&:hover::before': { opacity: 1 } }}>
       <Box sx={{ position: 'relative', width: 46, height: 46, borderRadius: 3.5, display: 'grid', placeItems: 'center', color: '#fff',
-        background: `linear-gradient(150deg, #19B47F, ${green})`, boxShadow: '0 10px 20px -10px rgba(11,122,83,.8)' }}>
+        background: `linear-gradient(150deg, #5B8BD0, ${blue})`, boxShadow: '0 10px 20px -10px rgba(53,103,170,.8)' }}>
         <Icon fontSize="small" />
       </Box>
       <Typography sx={{ position: 'relative', mt: 2.5, fontWeight: 700, fontSize: 19, letterSpacing: '-0.01em', color: ink }}>{title}</Typography>
@@ -231,15 +231,15 @@ function Track() {
       gap: { xs: 4, md: 3 }, pl: { xs: 7, md: 0 } }}>
       {/* track and fill: down the side on phones, across on desktop */}
       <Box sx={{ position: 'absolute', bgcolor: 'rgba(18,40,74,.1)', borderRadius: 2, left: { xs: 21, md: 22 }, right: { md: 'calc(25% - 22px)' }, top: { xs: 8, md: 21 }, bottom: { xs: 8, md: 'auto' }, width: { xs: 3, md: 'auto' }, height: { md: 3 } }} />
-      <Box component={m.div} style={{ scaleX: scrollYProgress }} sx={{ display: { xs: 'none', md: 'block' }, position: 'absolute', left: 22, right: 'calc(25% - 22px)', top: 21, height: 3, borderRadius: 2, bgcolor: green, transformOrigin: 'left' }} />
-      <Box component={m.div} style={{ scaleY: scrollYProgress }} sx={{ display: { md: 'none' }, position: 'absolute', left: 21, top: 8, bottom: 8, width: 3, borderRadius: 2, bgcolor: green, transformOrigin: 'top' }} />
+      <Box component={m.div} style={{ scaleX: scrollYProgress }} sx={{ display: { xs: 'none', md: 'block' }, position: 'absolute', left: 22, right: 'calc(25% - 22px)', top: 21, height: 3, borderRadius: 2, bgcolor: blue, transformOrigin: 'left' }} />
+      <Box component={m.div} style={{ scaleY: scrollYProgress }} sx={{ display: { md: 'none' }, position: 'absolute', left: 21, top: 8, bottom: 8, width: 3, borderRadius: 2, bgcolor: blue, transformOrigin: 'top' }} />
       {steps.map(([s, t], i) => {
         const on = i < reached;
         return (
           <Box component="li" key={s} sx={{ position: 'relative' }}>
             <Box sx={{ position: { xs: 'absolute', md: 'relative' }, left: { xs: -56, md: 0 }, top: { xs: -6, md: 0 }, width: 46, height: 46, borderRadius: '50%', display: 'grid', placeItems: 'center', fontWeight: 700,
-              bgcolor: on ? green : '#fff', color: on ? '#fff' : 'text.secondary', border: on ? 'none' : '2px solid rgba(18,40,74,.15)',
-              boxShadow: on ? '0 0 0 7px rgba(15,157,107,.15)' : 'none', transition: 'all .35s ease' }}>{i + 1}</Box>
+              bgcolor: on ? blue : '#fff', color: on ? '#fff' : 'text.secondary', border: on ? 'none' : '2px solid rgba(18,40,74,.15)',
+              boxShadow: on ? '0 0 0 7px rgba(58,109,181,.15)' : 'none', transition: 'all .35s ease' }}>{i + 1}</Box>
             <Typography sx={{ mt: { md: 2.5 }, fontWeight: 700, fontSize: 21, color: ink }}>{s}</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1, lineHeight: 1.7, maxWidth: 300 }}>{t}</Typography>
           </Box>

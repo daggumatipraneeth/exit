@@ -21,7 +21,7 @@ export default function Offices() {
               <Box sx={{ p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', flex: 1 }}>
                 <Stack direction="column-reverse" sx={{ alignItems: 'flex-start', gap: 1 }}>
                   <Typography variant="h3" sx={{ fontSize: { xs: 26, md: 28 } }}>{o.city}</Typography>
-                  <Box sx={{ px: 1.2, py: 0.3, borderRadius: 99, fontSize: 12.5, fontWeight: 600, bgcolor: o.tag === 'Registered Office' ? 'rgba(15,157,107,.1)' : mist, color: o.tag === 'Registered Office' ? accent : 'text.secondary' }}>{o.tag}</Box>
+                  <Box sx={{ px: 1.2, py: 0.3, borderRadius: 99, fontSize: 12.5, fontWeight: 600, bgcolor: o.tag === 'Registered Office' ? 'rgba(58,109,181,.1)' : mist, color: o.tag === 'Registered Office' ? accent : 'text.secondary' }}>{o.tag}</Box>
                 </Stack>
                 <Typography color="text.secondary" sx={{ mt: 1.5, lineHeight: 1.7 }}>{o.address}</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{o.hours}</Typography>
@@ -36,7 +36,7 @@ export default function Offices() {
         </Box>
 
         {upcoming.map((city) => (
-          <Box key={city} sx={{ mt: 3, p: { xs: 2.5, md: 3 }, borderRadius: 6, border: '1.5px dashed rgba(11,122,83,.35)', bgcolor: 'rgba(15,157,107,.04)', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { md: 'center' }, gap: { xs: 1.5, md: 4 } }}>
+          <Box key={city} sx={{ mt: 3, p: { xs: 2.5, md: 3 }, borderRadius: 6, border: '1.5px dashed rgba(53,103,170,.35)', bgcolor: 'rgba(58,109,181,.04)', display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { md: 'center' }, gap: { xs: 1.5, md: 4 } }}>
             <Typography variant="h3" sx={{ fontSize: { xs: 26, md: 28 }, minWidth: { md: 250 } }}>{city}</Typography>
             <Typography color="text.secondary" sx={{ flex: 1 }}><Box component="b" sx={{ color: accent, fontWeight: 600 }}>Opening soon.</Box> Message us and we'll tell you the day it opens.</Typography>
             <Button variant="outlined" startIcon={<WhatsAppIcon />} target="_blank" rel="noopener noreferrer"

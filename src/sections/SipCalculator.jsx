@@ -113,7 +113,7 @@ export default function SipCalculator() {
                 </Stack>
               </Box>
             </Box>
-            <Button variant="contained" href="#contact" sx={{ mt: 3, alignSelf: 'flex-start', bgcolor: bright, color: ink, '&:hover': { bgcolor: '#2BC48C' } }}>Get a plan made for you</Button>
+            <Button variant="contained" href="#contact" sx={{ mt: 3, alignSelf: 'flex-start', bgcolor: bright, color: ink, '&:hover': { bgcolor: '#A9C6F2' } }}>Get a plan made for you</Button>
           </Box>
         </Box>
       </Container>

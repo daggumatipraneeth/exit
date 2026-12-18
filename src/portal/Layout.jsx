@@ -87,7 +87,7 @@ export default function Layout({ profile, nav, current, children }) {
         <Container maxWidth="xl">
           <Toolbar disableGutters sx={{ gap: 3, minHeight: { xs: 60, md: 68 } }}>
             <Box component="a" href="#/" aria-label="Partner portal home" sx={{ display: 'flex', alignItems: 'center', minHeight: 44, flexShrink: 0 }}>
-              <Box component="img" src="media/Exit256.png" alt="Exit" sx={{ height: { xs: 30, md: 34 } }} />
+              <Box component="img" src="media/exit-wordmark.svg" alt="Exit" sx={{ height: { xs: 23, md: 26 } }} />
             </Box>
             <Box component="nav" aria-label="Portal" sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5, alignSelf: 'stretch' }}>
               {deskMain.map((p) => (

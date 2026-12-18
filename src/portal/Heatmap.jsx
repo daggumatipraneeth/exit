@@ -1,7 +1,7 @@
 // Month calendar of daily profit/loss, shaded by size. Used on Month (staff, partners) and on the customer's own page.
 import { Box, Typography, Tooltip } from '@mui/material';
 import { money } from '../finance';
-import { accent, ink, line, loss } from '../theme';
+import { gain, ink, line, loss } from '../theme';
 import { today, fmtDate } from './ui';
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -19,7 +19,7 @@ function compact(v, phone) {
 const shade = (v, max) => {
   if (!v || !max) return '#fff';
   const step = Math.min(4, Math.ceil((Math.abs(v) / max) * 4));
-  return `color-mix(in srgb, ${v > 0 ? accent : loss} ${[0, 14, 26, 38, 50][step]}%, #fff)`;
+  return `color-mix(in srgb, ${v > 0 ? gain : loss} ${[0, 14, 26, 38, 50][step]}%, #fff)`;
 };
 
 // `link`: days open the staff day page (off for customers).

@@ -9,6 +9,7 @@ import { tradeLive } from './config';
 import Footer from './sections/Footer';
 import Legal, { legalDocs } from './sections/Legal';
 import FloatingActions from './components/FloatingActions';
+import Intro from './sections/Intro';
 
 // The lower half of the page (calculator, quiz, offices with their maps, the contact form) is fetched in the background
 // once the first screen is up, so the first load on a slow phone carries only what it shows.
@@ -41,6 +42,9 @@ function useLegalPage() {
 
 export default function App() {
   const legal = useLegalPage();
+  // the glass key greets each new session; a link to a section or a legal page goes straight in
+  const [entered, setEntered] = useState(() => !!sessionStorage.getItem('exitEntered') || window.location.hash.length > 2);
+  const [intro, setIntro] = useState(!entered);
   // fetch the lower half once the opening sequence has played (about 9s), or straight away if the visitor touches,
   // scrolls or taps first, or arrived on a link to a section
   useEffect(() => {
@@ -51,8 +55,12 @@ export default function App() {
     evs.forEach((e) => addEventListener(e, go, { once: true, passive: true }));
     return () => { clearTimeout(t); evs.forEach((e) => removeEventListener(e, go)); };
   }, []);
+  const enter = () => { sessionStorage.setItem('exitEntered', '1'); setEntered(true); };
+  // the page mounts underneath at the press, so the hero's own opening plays as the curtain lifts
   return (
     <>
+      {intro && <Intro onEnter={enter} onGone={() => setIntro(false)} />}
+      {entered && <>
       <Nav />
       {legal ? <Legal doc={legal} /> : (
         <main>
@@ -67,6 +75,7 @@ export default function App() {
       )}
       <Footer />
       <FloatingActions />
+      </>}
     </>
   );
 }

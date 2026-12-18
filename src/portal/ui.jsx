@@ -6,7 +6,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import { money } from '../finance';
-import { accent, ink, line, loss, navy } from '../theme';
+import { accent, gain, ink, line, loss, navy } from '../theme';
 
 // Dates travel as 'YYYY-MM-DD' strings. Exit works in India time, whatever time zone a phone or laptop is set to:
 // "today" is India's date, timestamps show in IST, and a time typed in is read as IST.
@@ -30,7 +30,7 @@ export const shortDate = (date) => fmtDate(date, { day: 'numeric', month: 'short
 export const monthName = (date) => fmtDate(date, { month: 'long', year: 'numeric' });
 export const sum = (rows, key) => rows.reduce((t, r) => t + Number(r[key]), 0);
 
-export const tone = (v) => (Number(v) < 0 ? loss : Number(v) > 0 ? accent : 'text.secondary');
+export const tone = (v) => (Number(v) < 0 ? loss : Number(v) > 0 ? gain : 'text.secondary');
 
 // Coloured, signed rupee amount that never wraps. abs: show without sign (for "made"/"lost" copy), keep the colour.
 export function Signed({ value, signed = true, abs, sx }) {

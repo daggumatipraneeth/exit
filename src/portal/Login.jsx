@@ -50,7 +50,7 @@ export default function Login({ partner }) {
       <Box sx={{ width: '100%', maxWidth: 400 }}>
         <Box component="form" key={page.title} onSubmit={submit} noValidate sx={{ bgcolor: '#fff', border: `1px solid ${line}`, borderRadius: 2, p: { xs: 3, sm: 4 } }}>
           <Box component="a" href="./" aria-label={`${company.short} home`} sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-            <Box component="img" src="media/Exit256.png" alt="Exit" sx={{ height: 40 }} />
+            <Box component="img" src="media/exit-wordmark.svg" alt="Exit" sx={{ height: 31 }} />
           </Box>
           <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 3, textAlign: 'center' }}>{page.title}</Typography>
           <Stack spacing={2}>

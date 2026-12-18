@@ -158,7 +158,7 @@ export default function Sign({ token }) {
   return (
     <Box sx={{ minHeight: '100dvh', px: 2, py: { xs: 3, md: 6 } }}>
       <Box sx={{ maxWidth: 760, mx: 'auto' }}>
-        <Box component="img" src="media/Exit256.png" alt={company.name} sx={{ height: 34, mb: { xs: 3, md: 5 } }} />
+        <Box component="img" src="media/exit-wordmark.svg" alt={company.name} sx={{ height: 26, mb: { xs: 3, md: 5 } }} />
         {body}
       </Box>
     </Box>

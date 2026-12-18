@@ -6,7 +6,7 @@ import FundedCard from '../components/FundedCard';
 import { ink } from '../theme';
 
 const ease = [0.22, 1, 0.36, 1];
-const emerald = '#0B7A53';
+const sapphire = '#3567AA';
 const gold = '#B8913F';
 const soft = '#4A5670';
 
@@ -65,8 +65,8 @@ export default function FundedChallenge() {
   return (
     <Box id="funded" component="section" ref={ref} sx={{ position: 'relative', height: { xs: '220vh', md: '240vh' }, bgcolor: '#fff', color: ink }}>
       <Box sx={{ position: 'sticky', top: 0, height: '100svh', minHeight: { xs: 640, md: 700 }, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        {/* a soft emerald light where the line ends */}
-        <Box aria-hidden sx={{ position: 'absolute', right: '-10%', top: '-20%', width: '60vw', height: '60vw', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(15,157,107,.08), transparent)' }} />
+        {/* a soft sapphire light where the line ends */}
+        <Box aria-hidden sx={{ position: 'absolute', right: '-10%', top: '-20%', width: '60vw', height: '60vw', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(58,109,181,.08), transparent)' }} />
 
         <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 2, my: 'auto', pt: { xs: 9, md: 8 }, pb: { xs: 10, md: 3 },
           display: 'grid', gap: { xs: 0, md: 8 }, alignItems: 'center', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: '0.8fr 1.2fr' } }}>
@@ -77,8 +77,8 @@ export default function FundedChallenge() {
             <Typography sx={{ mt: { xs: 2, md: 2.5 }, maxWidth: 420, color: soft, fontSize: { xs: 16, md: 18 }, lineHeight: 1.6, '@media (max-width: 899px) and (max-height: 760px)': { display: 'none' } }}>
               Trade a fully funded account on Exit Trade. Hit the target and get paid.
             </Typography>
-            <Button size="large" variant="contained" href={tradeUrl} sx={{ mt: { xs: 2.5, md: 3.5 }, py: { xs: 1.3, md: 1.6 }, px: 3.6, fontSize: 16, bgcolor: emerald, '&:hover': { bgcolor: '#086645' },
-              boxShadow: '0 18px 36px -14px rgba(11,122,83,.6)' }}>
+            <Button size="large" variant="contained" href={tradeUrl} sx={{ mt: { xs: 2.5, md: 3.5 }, py: { xs: 1.3, md: 1.6 }, px: 3.6, fontSize: 16, bgcolor: sapphire, '&:hover': { bgcolor: '#24508E' },
+              boxShadow: '0 18px 36px -14px rgba(53,103,170,.6)' }}>
               Get a funded account
             </Button>
             <Box sx={{ display: { xs: 'none', md: 'block' } }}>
@@ -88,10 +88,10 @@ export default function FundedChallenge() {
               return (
                 <Box component="li" key={title} sx={{ display: { xs: i === active ? 'block' : 'none', md: 'block' }, opacity: { md: i <= active ? 1 : 0.4 }, transition: 'opacity .4s' }}>
                   <Box sx={{ height: 2, bgcolor: 'rgba(18,40,74,.1)', borderRadius: 2, overflow: 'hidden' }}>
-                    <Box sx={{ height: '100%', width: `${fill * 100}%`, bgcolor: i === 1 ? gold : emerald }} />
+                    <Box sx={{ height: '100%', width: `${fill * 100}%`, bgcolor: i === 1 ? gold : sapphire }} />
                   </Box>
                   <Typography sx={{ mt: 1.8, fontSize: { xs: 18, md: 20 }, fontWeight: 600, letterSpacing: '-0.015em' }}>
-                    <Box component="span" sx={{ color: i === 1 ? gold : emerald, mr: 1.2, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</Box>{title}
+                    <Box component="span" sx={{ color: i === 1 ? gold : sapphire, mr: 1.2, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</Box>{title}
                   </Typography>
                   <Typography sx={{ mt: 0.6, color: soft, fontSize: 15, lineHeight: 1.6 }}>{body}</Typography>
                 </Box>
@@ -123,18 +123,18 @@ export default function FundedChallenge() {
               sx={{ display: 'block', width: '100%', height: { xs: 'min(200px, 26svh)', md: '34vh' }, overflow: 'visible' }} preserveAspectRatio="none">
               <defs>
                 <linearGradient id="fa-line" x1="0" x2="1" y1="0" y2="0">
-                  <stop offset="0" stopColor="#5A7099" /><stop offset=".55" stopColor={emerald} /><stop offset="1" stopColor={gold} />
+                  <stop offset="0" stopColor="#5A7099" /><stop offset=".55" stopColor={sapphire} /><stop offset="1" stopColor={gold} />
                 </linearGradient>
                 <linearGradient id="fa-area" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stopColor={emerald} stopOpacity=".16" /><stop offset="1" stopColor={emerald} stopOpacity="0" />
+                  <stop offset="0" stopColor={sapphire} stopOpacity=".16" /><stop offset="1" stopColor={sapphire} stopOpacity="0" />
                 </linearGradient>
                 <clipPath id="fa-clip"><m.rect x="0" y="-40" height={H + 80} style={{ width: reduce ? W : clipW }} /></clipPath>
               </defs>
               {/* the zone you trade in, between the loss limit and the target */}
-              <rect x="0" y={TARGET} width={W} height={LIMIT - TARGET} fill="rgba(11,122,83,.025)" />
+              <rect x="0" y={TARGET} width={W} height={LIMIT - TARGET} fill="rgba(53,103,170,.025)" />
               {[...Array(DAYS + 1)].map((_, i) => <line key={i} x1={(i * W) / DAYS} x2={(i * W) / DAYS} y1="0" y2={H} stroke="rgba(18,40,74,.05)" vectorEffect="non-scaling-stroke" />)}
               <line x1="0" x2={W} y1={START} y2={START} stroke="rgba(18,40,74,.22)" strokeDasharray="2 6" vectorEffect="non-scaling-stroke" />
-              <line x1="0" x2={W} y1={TARGET} y2={TARGET} stroke={emerald} strokeWidth="1.5" strokeDasharray="7 7" vectorEffect="non-scaling-stroke" />
+              <line x1="0" x2={W} y1={TARGET} y2={TARGET} stroke={sapphire} strokeWidth="1.5" strokeDasharray="7 7" vectorEffect="non-scaling-stroke" />
               <line x1="0" x2={W} y1={LIMIT} y2={LIMIT} stroke={gold} strokeWidth="1.5" strokeDasharray="7 7" vectorEffect="non-scaling-stroke" />
               <path d={line} fill="none" stroke="rgba(18,40,74,.08)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
               {/* what has happened so far: daily candles, the filled area and a ribbon of fine threads around the balance */}
@@ -142,8 +142,8 @@ export default function FundedChallenge() {
                 <path d={area} fill="url(#fa-area)" />
                 {candles.map((k, i) => (
                   <g key={i} opacity=".55">
-                    <line x1={k.x} x2={k.x} y1={k.hi} y2={k.lo} stroke={k.c < k.o ? emerald : gold} vectorEffect="non-scaling-stroke" />
-                    <rect x={k.x - 4.6} width="9.2" y={(k.o + k.c) / 2 - Math.max(8, Math.abs(k.c - k.o)) / 2} height={Math.max(8, Math.abs(k.c - k.o))} rx="1.5" fill={k.c < k.o ? emerald : gold} opacity=".7" />
+                    <line x1={k.x} x2={k.x} y1={k.hi} y2={k.lo} stroke={k.c < k.o ? sapphire : gold} vectorEffect="non-scaling-stroke" />
+                    <rect x={k.x - 4.6} width="9.2" y={(k.o + k.c) / 2 - Math.max(8, Math.abs(k.c - k.o)) / 2} height={Math.max(8, Math.abs(k.c - k.o))} rx="1.5" fill={k.c < k.o ? sapphire : gold} opacity=".7" />
                   </g>
                 ))}
                 {[-14, -9, -5, 5, 9, 14].map((d) => (
@@ -153,16 +153,16 @@ export default function FundedChallenge() {
               <m.path ref={path} d={line} fill="none" stroke="url(#fa-line)" strokeWidth="4" strokeLinecap="round" style={{ pathLength: reduce ? 1 : drawn }} />
             </Box>
 
-            <Typography sx={{ ...label, top: `${(TARGET / H) * 100}%`, color: emerald }}>Target</Typography>
+            <Typography sx={{ ...label, top: `${(TARGET / H) * 100}%`, color: sapphire }}>Target</Typography>
             <Typography sx={{ ...label, top: `${(LIMIT / H) * 100}%`, color: gold }}>Stop loss</Typography>
 
             {/* the trader, riding the line */}
             <Box sx={{ position: 'absolute', left: `${(s.x / W) * 100}%`, top: `${(s.y / H) * 100}%`, transform: 'translate(-50%, -50%)', pointerEvents: 'none' }}>
-              <Box sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: passed ? emerald : '#fff', border: `3px solid ${passed ? '#fff' : emerald}`,
-                boxShadow: `0 0 0 6px ${passed ? 'rgba(11,122,83,.2)' : 'rgba(11,122,83,.12)'}, 0 8px 20px -6px rgba(11,122,83,.6)`, transition: 'all .3s' }} />
+              <Box sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: passed ? sapphire : '#fff', border: `3px solid ${passed ? '#fff' : sapphire}`,
+                boxShadow: `0 0 0 6px ${passed ? 'rgba(53,103,170,.2)' : 'rgba(53,103,170,.12)'}, 0 8px 20px -6px rgba(53,103,170,.6)`, transition: 'all .3s' }} />
               {/* a live readout, like a terminal */}
               <Box sx={{ position: 'absolute', bottom: 'calc(100% + 14px)', left: '50%', transform: `translateX(${s.f > 0.85 ? 'calc(-100% + 10px)' : s.f < 0.12 ? '-10px' : '-50%'})`, whiteSpace: 'nowrap',
-                px: 1.6, py: 1, borderRadius: 2.5, bgcolor: passed ? emerald : ink, color: '#fff', fontVariantNumeric: 'tabular-nums', boxShadow: '0 16px 32px -12px rgba(10,24,48,.5)', transition: 'background-color .3s' }}>
+                px: 1.6, py: 1, borderRadius: 2.5, bgcolor: passed ? sapphire : ink, color: '#fff', fontVariantNumeric: 'tabular-nums', boxShadow: '0 16px 32px -12px rgba(10,24,48,.5)', transition: 'background-color .3s' }}>
                 <Typography sx={passed ? { fontSize: 16, fontWeight: 700, lineHeight: 1.2, whiteSpace: 'nowrap' } : { fontSize: 11, opacity: 0.7, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{passed ? 'Target achieved ✓' : `Day ${Math.max(1, Math.round(s.f * DAYS))} of ${DAYS}`}</Typography>
                 <Box sx={{ display: 'flex', gap: 2.5, mt: 0.4, '& p': { whiteSpace: 'nowrap' } }}>
                   <Box><Typography sx={{ fontSize: 10.5, opacity: 0.6, lineHeight: 1.2 }}>P&amp;L</Typography>
@@ -179,10 +179,10 @@ export default function FundedChallenge() {
               return (
                 <Box component="li" key={title} sx={{ display: { xs: i === active ? 'block' : 'none', md: 'block' }, opacity: { md: i <= active ? 1 : 0.4 }, transition: 'opacity .4s' }}>
                   <Box sx={{ height: 2, bgcolor: 'rgba(18,40,74,.1)', borderRadius: 2, overflow: 'hidden' }}>
-                    <Box sx={{ height: '100%', width: `${fill * 100}%`, bgcolor: i === 1 ? gold : emerald }} />
+                    <Box sx={{ height: '100%', width: `${fill * 100}%`, bgcolor: i === 1 ? gold : sapphire }} />
                   </Box>
                   <Typography sx={{ mt: 1.8, fontSize: { xs: 18, md: 20 }, fontWeight: 600, letterSpacing: '-0.015em' }}>
-                    <Box component="span" sx={{ color: i === 1 ? gold : emerald, mr: 1.2, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</Box>{title}
+                    <Box component="span" sx={{ color: i === 1 ? gold : sapphire, mr: 1.2, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</Box>{title}
                   </Typography>
                   <Typography sx={{ mt: 0.6, color: soft, fontSize: 15, lineHeight: 1.6 }}>{body}</Typography>
                 </Box>

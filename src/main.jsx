@@ -5,9 +5,9 @@ import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import base from './theme';
 import App from './App';
 
-// Landing page only: app-like pill buttons in Exit green. The portal keeps the base theme.
+// Landing page only: app-like pill buttons in Exit blue. The portal keeps the base theme.
 const theme = createTheme(base, {
-  palette: { primary: { main: '#0B7A53', dark: '#086445', contrastText: '#fff' } },
+  palette: { primary: { main: '#3567AA', dark: '#24508E', contrastText: '#fff' } },
   typography: {
     h1: { fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.04 },
     h2: { fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1 },

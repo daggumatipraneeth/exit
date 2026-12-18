@@ -37,7 +37,7 @@ function ChatWindow({ onClose }) {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 1.5, bgcolor: '#075E54', color: '#fff' }}>
         <Box sx={{ position: 'relative', width: 40, height: 40, borderRadius: '50%', bgcolor: '#fff', display: 'grid', placeItems: 'center' }}>
-          <Box component="img" src="media/Exit256.png" alt="" sx={{ width: 28 }} />
+          <Box component="img" src="media/exit-monogram.svg" alt="" sx={{ width: 21 }} />
           <Box sx={{ position: 'absolute', right: 0, bottom: 0, width: 10, height: 10, borderRadius: '50%', bgcolor: wa, border: '2px solid #075E54' }} />
         </Box>
         <Box sx={{ flex: 1 }}>
@@ -85,7 +85,7 @@ export default function FloatingActions() {
         >
           <Button href={tel} startIcon={<CallIcon />} sx={bar}>Call</Button>
           <Button onClick={toggle} startIcon={<WhatsAppIcon sx={{ color: '#128C4B' }} />} sx={bar}>WhatsApp</Button>
-          <Button href="#contact" variant="contained" startIcon={<EventIcon />} sx={{ ...bar, flex: 1.25, color: '#fff', bgcolor: '#0B7A53' }}>Book a call</Button>
+          <Button href="#contact" variant="contained" startIcon={<EventIcon />} sx={{ ...bar, flex: 1.25, color: '#fff', bgcolor: '#3567AA' }}>Book a call</Button>
         </Box>
 
         {/* Larger screens: floating buttons. */}

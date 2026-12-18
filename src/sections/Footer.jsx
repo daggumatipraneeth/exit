@@ -9,9 +9,10 @@ export default function Footer() {
       <Container maxWidth="xl">
         <Box sx={{ display: 'grid', gap: { xs: 5, md: 6 }, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1.3fr 0.8fr 3fr' } }}>
           <Box>
-            <Box component="img" src="media/Exit256.png" alt="Exit" sx={{ height: 44 }} />
-            <Typography variant="body2" sx={{ mt: 2.5, maxWidth: 320, lineHeight: 1.8 }}>{company.tagline}</Typography>
-            <Typography variant="caption" component="p" sx={{ mt: 2, color: 'text.secondary' }}>{company.name}</Typography>
+            {/* the official name lockup from the brand kit (Logo/lockup): key | prism rule | name, never re-set as text */}
+            <Box component="img" src="media/exit-lockup.webp" alt={company.name} loading="lazy" width="1200" height="437"
+              sx={{ width: { xs: 280, md: 300 }, height: 'auto', display: 'block', ml: '-7px' }} />
+            <Typography variant="body2" sx={{ mt: 2, maxWidth: 320, lineHeight: 1.8 }}>{company.tagline}</Typography>
             <Link href="#contact" underline="none" sx={{ display: 'block', mt: 2.5, color: ink, fontSize: 20, fontWeight: 600, lineHeight: 1.5, '&:hover': { color: accent } }}>
               {company.phone}<Box component="span" sx={{ display: 'block', fontSize: 14, fontWeight: 500 }}>{company.email}</Box>
             </Link>

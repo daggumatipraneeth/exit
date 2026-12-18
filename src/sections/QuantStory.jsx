@@ -4,7 +4,7 @@ import { m, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motio
 import MarketUniverse, { N, PICKS } from '../components/MarketUniverse';
 import { ink, navy } from '../theme';
 
-const green = '#0B7A53', gold = '#B8913F';
+const blue = '#3567AA', gold = '#B8913F';
 const PHONE_FILL = { cloud: 2.3, ring: 1.45 };
 
 // Each step lines up with a state of the market scene (see MarketUniverse).
@@ -134,7 +134,7 @@ export default function QuantStory() {
 
         <Container maxWidth="xl" sx={{ position: 'relative', height: '100%', display: 'flex', alignItems: { xs: 'flex-end', md: 'center' }, pb: { xs: 11, md: 0 } }}>
           <Box sx={{ width: { xs: '100%', md: '36%' }, pt: { md: 8 } }}>
-            <Typography ref={label} sx={{ fontSize: 14, fontWeight: 600, color: green, mb: { xs: 1.5, md: 3 } }}>How our model picks</Typography>
+            <Typography ref={label} sx={{ fontSize: 14, fontWeight: 600, color: blue, mb: { xs: 1.5, md: 3 } }}>How our model picks</Typography>
             <Box sx={{ position: 'relative', minHeight: { xs: 190, md: 280 } }}>
               <AnimatePresence mode="wait">
                 <Box key={step} component={m.div} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.35 }}>
@@ -146,7 +146,7 @@ export default function QuantStory() {
             {/* where you are in the story */}
             <Stack direction="row" spacing={1} sx={{ mt: { xs: 2, md: 4 } }}>
               {steps.map((_, i) => (
-                <Box key={i} sx={{ height: 4, borderRadius: 2, width: i === step ? 36 : 14, bgcolor: i === step ? (i === 2 ? gold : green) : 'rgba(18,40,74,.15)', transition: 'all .35s' }} />
+                <Box key={i} sx={{ height: 4, borderRadius: 2, width: i === step ? 36 : 14, bgcolor: i === step ? (i === 2 ? gold : blue) : 'rgba(18,40,74,.15)', transition: 'all .35s' }} />
               ))}
             </Stack>
             {/* phones: the paragraph above already says this, and the cards would push the text into the scene */}

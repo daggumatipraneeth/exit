@@ -13,7 +13,7 @@ export const N = 500;
 export const PICKS = 18;
 const SPAN = 2.6, F = 5.5;
 const ink = '18,40,74', goldRGB = '184,145,63';
-const ringColors = ['#0B7A53', '#0E8A5F', '#139A6B', '#2FA77C', '#5DBB97', '#B8913F'];
+const ringColors = ['#3567AA', '#3E72B6', '#4A7EC0', '#6390CA', '#86AAD8', '#B8913F'];
 
 function rng(seed) {
   return () => {

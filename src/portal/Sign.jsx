@@ -158,7 +158,9 @@ export default function Sign({ token }) {
   return (
     <Box sx={{ minHeight: '100dvh', px: 2, py: { xs: 3, md: 6 } }}>
       <Box sx={{ maxWidth: 760, mx: 'auto' }}>
-        <Box component="img" src="media/exit-wordmark.svg" alt={company.name} sx={{ height: 26, mb: { xs: 3, md: 5 } }} />
+        {/* the full registered name matters here: the official name lockup from the brand kit (Logo/lockup) */}
+        <Box component="img" src="media/exit-lockup.webp" alt={company.name} width="1200" height="437"
+          sx={{ width: { xs: 240, md: 280 }, height: 'auto', display: 'block', ml: '-6px', mb: { xs: 3, md: 5 } }} />
         {body}
       </Box>
     </Box>

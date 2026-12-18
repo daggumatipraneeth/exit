@@ -127,9 +127,9 @@ export default function QuantStory() {
         {/* the scene takes the right of the screen on desktop and the whole screen behind the text on phones */}
         <Box ref={scene} sx={{ position: 'absolute', top: { xs: 64, md: 0 }, bottom: { xs: till ? `calc(100% - ${till + 40}px)` : '38%', md: 0 }, left: { xs: 0, md: '34%' }, right: 0 }}>
           <MarketUniverse progress={progress} {...(phone ? { anchor: 32, scale: 1.12, fill: PHONE_FILL } : {})} />
-          {/* the fade into the page: a white wash on top, which costs the phone far less than masking a moving canvas */}
+          {/* the fade into the page, solid white behind the label so no line crosses it: a white wash on top, which costs the phone far less than masking a moving canvas */}
           <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none',
-            background: { xs: 'linear-gradient(to bottom, rgba(255,255,255,0) calc(100% - 90px), #fff)', md: 'linear-gradient(to right, #fff 0, rgba(255,255,255,0) 14%)' } }} />
+            background: { xs: 'linear-gradient(to bottom, rgba(255,255,255,0) calc(100% - 110px), #fff calc(100% - 36px))', md: 'linear-gradient(to right, #fff 0, rgba(255,255,255,0) 14%)' } }} />
         </Box>
 
         <Container maxWidth="xl" sx={{ position: 'relative', height: '100%', display: 'flex', alignItems: { xs: 'flex-end', md: 'center' }, pb: { xs: 11, md: 0 } }}>

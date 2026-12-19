@@ -24,7 +24,7 @@ export const legalDocs = {
         'You are responsible for the accuracy of the information and documents you give us.',
       ]],
       ['Privacy and cookies', [
-        'How we handle personal data, including cookies and optional website analytics, is set out in our Privacy policy, which forms part of these terms.',
+        'How we handle personal data, including cookies and website analytics (which you can turn off), is set out in our Privacy policy, which forms part of these terms.',
       ]],
       ['Acceptable use', [
         'Do not misuse the website or portal: no attempts to access other people\'s data, to interfere with the service, to send automated or false requests, or to copy content for commercial use.',
@@ -54,12 +54,12 @@ export const legalDocs = {
       ]],
       ['What we collect', [
         'Website contact form: your name, phone number, email (optional), preferred office, interest and message, and the IP address the request came from (to stop spam).',
-        'Website analytics, only if you choose Accept on the cookie banner: pages viewed, how far you scroll, links clicked to leave the site, device and browser type, and approximate location from your IP address. Collected through Google Analytics with a random identifier, never your name, phone, email or account details. The client portal is never tracked.',
+        'Website analytics, unless you turn it off: pages viewed, how far you scroll, links clicked to leave the site, device and browser type, and approximate location from your IP address. Collected through Google Analytics with a random identifier, never your name, phone, email or account details. The client portal is never tracked.',
         'Clients: identity and KYC details (name, PAN, Aadhaar last 4 digits, date of birth, address, photos of KYC documents), contact details, bank account details, the signed agreement with the date, time, IP address and device of signing, and your investment records (deposits, daily results, payouts, withdrawals).',
       ]],
       ['Why we use it', [
         'To answer your enquiry; to open and run your account under your agreement; to pay you; to meet legal obligations including KYC and anti-money-laundering rules under the Prevention of Money Laundering Act, 2002, tax law and regulators\' requirements; and to prevent fraud.',
-        'If you allow analytics: to see which pages are useful and where the website can be improved.',
+        'Website analytics: to see which pages are useful and where the website can be improved.',
         'We do not sell your data and do not use it for advertising.',
       ]],
       ['Consent', [
@@ -67,7 +67,7 @@ export const legalDocs = {
       ]],
       ['Who we share it with', [
         'Only as needed: our bank (to make payouts), the partner who introduced you (your name, contact and account figures, never your PAN, Aadhaar or full bank account number), our technology providers who host the portal under confidentiality obligations, and authorities when the law requires.',
-        'If you allow analytics, Google (Google Analytics) processes website usage data for us as our service provider. Google\'s advertising features are turned off: the data is not used to show you ads and is not linked to your Google account. Google may process it outside India.',
+        'Unless you turn analytics off, Google (Google Analytics) processes website usage data for us as our service provider. Google\'s advertising features are turned off: the data is not used to show you ads and is not linked to your Google account. Google may process it outside India.',
         'Our hosting provider may store data on servers in India or abroad, subject to the DPDP Act and any restrictions notified under it.',
       ]],
       ['How long we keep it', [
@@ -86,7 +86,7 @@ export const legalDocs = {
       ]],
       ['Cookies and analytics', [
         'Essential storage remembers that you have seen the opening animation this session and keeps portal users signed in. It is always on, because the site needs it.',
-        'Analytics cookies are set only after you choose Accept: Google Analytics\' _ga and _ga_* (a random identifier, kept up to 14 months). Your choice is kept in the exit_analytics cookie for 12 months. Choose Decline, and no analytics cookie is set and nothing is sent. We do not use advertising cookies.',
+        'Analytics is on by default and sets Google Analytics\' _ga and _ga_* cookies (a random identifier, kept up to 14 months). Choose Turn off on the cookie notice or below, and those cookies are deleted and nothing more is sent. Your choice is kept in the exit_analytics cookie for 12 months. We do not use advertising cookies.',
       ]],
       ['Third-party content', [
         'The office map on this website is provided by Google Maps; Google\'s privacy policy applies to it.',

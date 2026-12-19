@@ -13,7 +13,7 @@ function useConsent() {
   return c;
 }
 
-/** Bottom bar until the visitor chooses; nothing is tracked before Accept. */
+/** Notice until the visitor picks OK or Turn off; analytics runs meanwhile. */
 export function ConsentBanner() {
   const consent = useConsent();
   if (!analyticsEnabled() || consent) return null;
@@ -27,8 +27,8 @@ export function ConsentBanner() {
         We use Google Analytics to improve this site. <Link href="#/privacy">Privacy policy</Link>
       </Typography>
       <Box sx={{ display: 'flex', gap: 1 }}>
-        <Button size="small" variant="outlined" onClick={() => setConsent('denied')} sx={{ py: 0.75, px: 2 }}>Decline</Button>
-        <Button size="small" variant="contained" onClick={() => setConsent('granted')} sx={{ py: 0.75, px: 2 }}>Accept</Button>
+        <Button size="small" variant="outlined" onClick={() => setConsent('denied')} sx={{ py: 0.75, px: 2 }}>Turn off</Button>
+        <Button size="small" variant="contained" onClick={() => setConsent('granted')} sx={{ py: 0.75, px: 2 }}>OK</Button>
       </Box>
     </Box>
   );
@@ -38,11 +38,11 @@ export function ConsentBanner() {
 export function ConsentChoice() {
   const consent = useConsent();
   if (!analyticsEnabled()) return null;
-  const on = consent === 'granted';
+  const on = consent !== 'denied';
   return (
     <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1.5 }}>
-      <Typography sx={{ color: 'text.secondary' }}>Analytics on this browser: <strong>{on ? 'allowed' : 'off'}</strong></Typography>
-      <Button size="small" variant="outlined" onClick={() => setConsent(on ? 'denied' : 'granted')} sx={{ py: 0.5, px: 2 }}>{on ? 'Turn off' : 'Allow'}</Button>
+      <Typography sx={{ color: 'text.secondary' }}>Analytics on this browser: <strong>{on ? 'on' : 'off'}</strong></Typography>
+      <Button size="small" variant="outlined" onClick={() => setConsent(on ? 'denied' : 'granted')} sx={{ py: 0.5, px: 2 }}>{on ? 'Turn off' : 'Turn on'}</Button>
     </Box>
   );
 }

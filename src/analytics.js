@@ -1,4 +1,4 @@
-// Google Analytics 4, consent first: nothing loads or sends until the visitor accepts. Landing page only, never the portal.
+// Google Analytics 4, on by default; Turn off stops it and deletes its cookies. Landing page only, never the portal.
 // Same GA property and web stream as Exit Trade (trade.exitstocks.com); reports split by hostname.
 import { gaMeasurementId as ID } from './config';
 
@@ -10,6 +10,9 @@ export function getConsent() {
   const m = document.cookie.match(/(?:^|;\s*)exit_analytics=(granted|denied)(?:;|$)/);
   return m ? m[1] : null;
 }
+
+/** On unless the visitor chose Turn off. */
+export const analyticsOn = () => getConsent() !== 'denied';
 
 let loaded = false;
 function load() {
@@ -33,7 +36,7 @@ export function setConsent(c) {
   if (analyticsEnabled()) window[`ga-disable-${ID}`] = c === 'denied';
   if (c === 'granted') load();
   else {
-    // Declined after accepting: drop GA's cookies on this host and its parents.
+    // Turned off: drop GA's cookies on this host and its parents.
     for (const name of document.cookie.split(';').map((x) => x.split('=')[0].trim())) {
       if (name !== '_ga' && !name.startsWith('_ga_')) continue;
       const parts = location.hostname.split('.');
@@ -44,7 +47,7 @@ export function setConsent(c) {
   window.dispatchEvent(new Event('exit:consent'));
 }
 
-/** Boot: resume a granted visitor. */
+/** Boot: start GA unless turned off. */
 export function initAnalytics() {
-  if (getConsent() === 'granted') load();
+  if (analyticsOn()) load();
 }

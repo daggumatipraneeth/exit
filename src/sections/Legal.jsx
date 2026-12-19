@@ -3,8 +3,9 @@
 import { Box, Container, Typography, Link, Stack } from '@mui/material';
 import { company, offices } from '../config';
 import { ink, line } from '../theme';
+import { ConsentChoice } from '../components/Consent';
 
-const updated = '13 October 2026';
+const updated = '19 December 2026';
 const contact = `${company.email}, ${company.phone}, or ${offices[0].address}`;
 
 export const legalDocs = {
@@ -21,6 +22,9 @@ export const legalDocs = {
       ['Your account', [
         'Portal logins are personal. Keep your password secret and change the temporary password you are given at your first login. Tell us at once if you think someone else has used your account.',
         'You are responsible for the accuracy of the information and documents you give us.',
+      ]],
+      ['Privacy and cookies', [
+        'How we handle personal data, including cookies and optional website analytics, is set out in our Privacy policy, which forms part of these terms.',
       ]],
       ['Acceptable use', [
         'Do not misuse the website or portal: no attempts to access other people\'s data, to interfere with the service, to send automated or false requests, or to copy content for commercial use.',
@@ -50,10 +54,12 @@ export const legalDocs = {
       ]],
       ['What we collect', [
         'Website contact form: your name, phone number, email (optional), preferred office, interest and message, and the IP address the request came from (to stop spam).',
+        'Website analytics, only if you choose Accept on the cookie banner: pages viewed, how far you scroll, links clicked to leave the site, device and browser type, and approximate location from your IP address. Collected through Google Analytics with a random identifier, never your name, phone, email or account details. The client portal is never tracked.',
         'Clients: identity and KYC details (name, PAN, Aadhaar last 4 digits, date of birth, address, photos of KYC documents), contact details, bank account details, the signed agreement with the date, time, IP address and device of signing, and your investment records (deposits, daily results, payouts, withdrawals).',
       ]],
       ['Why we use it', [
         'To answer your enquiry; to open and run your account under your agreement; to pay you; to meet legal obligations including KYC and anti-money-laundering rules under the Prevention of Money Laundering Act, 2002, tax law and regulators\' requirements; and to prevent fraud.',
+        'If you allow analytics: to see which pages are useful and where the website can be improved.',
         'We do not sell your data and do not use it for advertising.',
       ]],
       ['Consent', [
@@ -61,6 +67,7 @@ export const legalDocs = {
       ]],
       ['Who we share it with', [
         'Only as needed: our bank (to make payouts), the partner who introduced you (your name, contact and account figures, never your PAN, Aadhaar or full bank account number), our technology providers who host the portal under confidentiality obligations, and authorities when the law requires.',
+        'If you allow analytics, Google (Google Analytics) processes website usage data for us as our service provider. Google\'s advertising features are turned off: the data is not used to show you ads and is not linked to your Google account. Google may process it outside India.',
         'Our hosting provider may store data on servers in India or abroad, subject to the DPDP Act and any restrictions notified under it.',
       ]],
       ['How long we keep it', [
@@ -71,13 +78,18 @@ export const legalDocs = {
       ]],
       ['Your rights', [
         'Under the DPDP Act you may ask to access a summary of your data, correct or complete it, have it erased where we are no longer required to keep it, nominate someone to exercise your rights if you die or cannot act, and raise a grievance. Contact us as below; we respond within 30 days.',
+        'You can turn website analytics on or off at any time in the Cookies and analytics section below.',
         'If you are not satisfied with our response, you may complain to the Data Protection Board of India.',
       ]],
       ['Children', [
         'Our services are for adults. We do not knowingly collect data of anyone under 18 without verifiable parental consent.',
       ]],
+      ['Cookies and analytics', [
+        'Essential storage remembers that you have seen the opening animation this session and keeps portal users signed in. It is always on, because the site needs it.',
+        'Analytics cookies are set only after you choose Accept: Google Analytics\' _ga and _ga_* (a random identifier, kept up to 14 months). Your choice is kept in the exit_analytics cookie for 12 months. Choose Decline, and no analytics cookie is set and nothing is sent. We do not use advertising cookies.',
+      ]],
       ['Third-party content', [
-        'The office map on this website is provided by Google Maps; Google\'s privacy policy applies to it. This website does not use advertising or tracking cookies.',
+        'The office map on this website is provided by Google Maps; Google\'s privacy policy applies to it.',
       ]],
       ['Grievance officer and contact', [
         `For privacy requests and grievances: ${contact}. We acknowledge within 2 working days.`,
@@ -128,6 +140,7 @@ export default function Legal({ doc }) {
           {d.sections.map(([heading, paras]) => (
             <Box key={heading} component="section">
               <Typography variant="h6" component="h2" sx={{ color: ink, mb: 1 }}>{heading}</Typography>
+              {heading === 'Cookies and analytics' && <ConsentChoice />}
               {paras.map((p) => <Typography key={p} sx={{ mb: 1.5, lineHeight: 1.75, color: 'text.secondary' }}>{p}</Typography>)}
             </Box>
           ))}

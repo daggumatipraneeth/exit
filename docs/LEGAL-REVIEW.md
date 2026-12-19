@@ -39,6 +39,7 @@ Everything below is a *draft written by the development team, not legal advice*.
 | 9 | Low | **Grievance timelines:** 2 working days to acknowledge, 15 days to resolve (confirmed by the business). Also a named grievance officer. | Name to be added once appointed. |
 | 10 | Low | **Data retention:** 5 years after closure, per PMLA record-keeping. | Confirm the period and that the contact-form retention of 2 years is acceptable. |
 | 11 | Low | **Nomination and death:** the draft closes the account at month end and pays nominees or heirs. | Consider adding a nomination form to onboarding. |
+| 12 | Low | **Website analytics** (added 19 December 2026): Google Analytics on the landing page only, after the visitor accepts a cookie banner; Google's ad features off; the portal is never tracked. Privacy policy § What we collect, Who we share it with, Cookies and analytics; Terms § Privacy and cookies. | Confirm the consent wording and that naming Google as a processor (data possibly outside India) is enough under the DPDP Act. |
 
 ## Placeholders still to fill
 - Office phone numbers in `src/config.js` (`+91 90000 00001/2`); the business will supply them.

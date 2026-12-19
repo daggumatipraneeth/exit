@@ -40,6 +40,9 @@ export const offices = [
   },
 ];
 
+// Google Analytics 4 web stream, shared with Exit Trade; public by design. Empty = no analytics and no consent banner.
+export const gaMeasurementId = 'G-366XWVG14Z';
+
 // Funded-account challenge, run on Exit Trade.
 export const tradeUrl = 'https://trade.exitstocks.com';
 // Exit Trade launch: funded-account hero slide + section, nav link, and Login → Exit Trade. Flip to true when trade web is ready.

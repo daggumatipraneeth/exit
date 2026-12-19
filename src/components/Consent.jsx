@@ -24,7 +24,7 @@ export function ConsentBanner() {
       display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap',
     }}>
       <Typography variant="body2" sx={{ flex: '1 1 240px', color: ink }}>
-        We use Google Analytics to see how this site is used. No ads, nothing sold. <Link href="#/privacy">Privacy policy</Link>
+        We use Google Analytics to improve this site. <Link href="#/privacy">Privacy policy</Link>
       </Typography>
       <Box sx={{ display: 'flex', gap: 1 }}>
         <Button size="small" variant="outlined" onClick={() => setConsent('denied')} sx={{ py: 0.75, px: 2 }}>Decline</Button>

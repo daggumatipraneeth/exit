@@ -10,6 +10,10 @@ import Footer from './sections/Footer';
 import Legal, { legalDocs } from './sections/Legal';
 import FloatingActions from './components/FloatingActions';
 import Intro from './sections/Intro';
+import { ConsentBanner } from './components/Consent';
+import { initAnalytics } from './analytics';
+
+initAnalytics();
 
 // The lower half of the page (calculator, quiz, offices with their maps, the contact form) is fetched in the background
 // once the first screen is up, so the first load on a slow phone carries only what it shows.
@@ -75,6 +79,7 @@ export default function App() {
       )}
       <Footer />
       <FloatingActions />
+      <ConsentBanner />
       </>}
     </>
   );

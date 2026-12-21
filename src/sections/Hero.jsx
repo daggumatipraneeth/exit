@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Container, Typography, ButtonBase, Button } from '@mui/material';
 import { m, useReducedMotion } from 'framer-motion';
-import { offices, stats, tradeLive, tradeUrl } from '../config';
+import { offices, stats, tradeLive, tradeOpen, tradeUrl } from '../config';
 import FundedCard from '../components/FundedCard';
 import HeroRibbon from '../components/HeroRibbon';
 import { hold } from '../components/pace';
@@ -25,7 +25,7 @@ const ORB = { cloud: 'cloud', scores: 'cloud', picks: 'picks', trade: 'picks', i
 const LOOP_AFTER = 10000, LOOP_EVERY = 5000;
 
 const doors = [
-  { key: 'trade', dot: gold, label: 'Trade with us', href: tradeUrl },
+  { key: 'trade', dot: gold, label: 'Trade with us', href: tradeOpen ? tradeUrl : '#funded' },
   { key: 'invest', dot: blue, label: 'Invest with our models', href: '#contact' },
 ];
 

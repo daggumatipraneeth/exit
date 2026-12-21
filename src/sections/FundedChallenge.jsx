@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Container, Typography, Button } from '@mui/material';
 import { m, AnimatePresence, useScroll, useTransform, useMotionValueEvent, useReducedMotion } from 'framer-motion';
-import { tradeUrl } from '../config';
+import { tradeOpen, tradeUrl } from '../config';
 import FundedCard from '../components/FundedCard';
 import { ink } from '../theme';
 
@@ -77,9 +77,9 @@ export default function FundedChallenge() {
             <Typography sx={{ mt: { xs: 2, md: 2.5 }, maxWidth: 420, color: soft, fontSize: { xs: 16, md: 18 }, lineHeight: 1.6, '@media (max-width: 899px) and (max-height: 760px)': { display: 'none' } }}>
               Trade a fully funded account on Exit Trade. Hit the target and get paid.
             </Typography>
-            <Button size="large" variant="contained" href={tradeUrl} sx={{ mt: { xs: 2.5, md: 3.5 }, py: { xs: 1.3, md: 1.6 }, px: 3.6, fontSize: 16, bgcolor: sapphire, '&:hover': { bgcolor: '#24508E' },
+            <Button size="large" variant="contained" href={tradeOpen ? tradeUrl : undefined} disabled={!tradeOpen} sx={{ mt: { xs: 2.5, md: 3.5 }, py: { xs: 1.3, md: 1.6 }, px: 3.6, fontSize: 16, bgcolor: sapphire, '&:hover': { bgcolor: '#24508E' }, '&.Mui-disabled': { bgcolor: sapphire, color: '#fff' },
               boxShadow: '0 18px 36px -14px rgba(53,103,170,.6)' }}>
-              Get a funded account
+              {tradeOpen ? 'Get a funded account' : 'Coming soon'}
             </Button>
             <Box sx={{ display: { xs: 'none', md: 'block' } }}>
           <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: { xs: 0, md: 3.5 }, gridTemplateColumns: 'minmax(0,1fr)', mt: { xs: 3, md: 6 }, maxWidth: 460 }}>

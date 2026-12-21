@@ -3,7 +3,7 @@ import { AppBar, Toolbar, Box, Button, IconButton, Drawer, List, ListItemButton,
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { ink } from '../theme';
-import { company, tradeLive, tradeUrl } from '../config';
+import { company, tradeLive, tradeOpen, tradeUrl } from '../config';
 
 export const links = [
   ...(tradeLive ? [['Funded Account', '#funded']] : []),
@@ -41,7 +41,7 @@ export default function Nav() {
               </Button>
             ))}
           </Box>
-          <Button color="inherit" href={tradeLive ? `${tradeUrl}/signin` : 'portal.html'} sx={{ display: { xs: 'none', sm: 'inline-flex' }, mr: 1, fontWeight: 500 }}>
+          <Button color="inherit" href={tradeOpen ? `${tradeUrl}/signin` : 'portal.html'} sx={{ display: { xs: 'none', sm: 'inline-flex' }, mr: 1, fontWeight: 500 }}>
             Login
           </Button>
           <Button variant="contained" href="#contact" sx={{ display: { xs: 'none', sm: 'inline-flex' }, py: 1, whiteSpace: 'nowrap' }}>
@@ -66,7 +66,7 @@ export default function Nav() {
         </List>
         <Box sx={{ p: 3, mt: 'auto' }}>
           <Button fullWidth variant="contained" href="#contact" onClick={() => setOpen(false)}>Book consultation</Button>
-          <Button fullWidth variant="outlined" href={tradeLive ? `${tradeUrl}/signin` : 'portal.html'} sx={{ mt: 1.5, borderColor: 'rgba(18,40,74,.25)' }}>Login</Button>
+          <Button fullWidth variant="outlined" href={tradeOpen ? `${tradeUrl}/signin` : 'portal.html'} sx={{ mt: 1.5, borderColor: 'rgba(18,40,74,.25)' }}>Login</Button>
         </Box>
       </Drawer>
     </AppBar>

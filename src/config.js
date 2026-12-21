@@ -46,7 +46,9 @@ export const gaMeasurementId = 'G-366XWVG14Z';
 // Funded-account challenge, run on Exit Trade.
 export const tradeUrl = 'https://trade.exitstocks.com';
 // Exit Trade launch: funded-account hero slide + section, nav link, and Login → Exit Trade. Flip to true when trade web is ready.
-export const tradeLive = false;
+export const tradeLive = true;
+// Funded account shown, but Exit Trade isn't open: its buttons say "Coming soon" and link nowhere. Flip to true at launch.
+export const tradeOpen = false;
 
 // Shown as "coming soon"; not offered on the contact form until they open (and added to office_names()).
 export const upcoming = ['KPHB, Hyderabad', 'Nellore'];

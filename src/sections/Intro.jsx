@@ -82,7 +82,7 @@ export default function Intro({ onEnter, onGone }) {
         <Typography sx={{ ...appear(0.6), fontSize: { xs: 13, md: 14 }, letterSpacing: '0.04em', color: 'rgba(232,238,248,.7)' }}>Tap to enter the world of</Typography>
         {/* equal columns, so the middle one sits exactly under the key whatever the labels' lengths */}
         <Box sx={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: { xs: '1fr', sm: '230px' }, justifyContent: 'center', mt: { xs: 1.5, md: 2 } }}>
-          {[[ChipIcon, 'AI‑powered quant trading'], ...(tradeLive ? [[CardIcon, 'Funded accounts']] : []), [RupeeIcon, 'Financial services']].map(([Icon, label], i) => (
+          {[[ChipIcon, 'AI‑powered quant‑driven investing'], ...(tradeLive ? [[CardIcon, 'Funded accounts']] : []), [RupeeIcon, 'Financial services']].map(([Icon, label], i) => (
             <Box key={label} sx={{ ...appear(0.9 + i * 0.2), display: 'flex', flexDirection: 'column', alignItems: 'center', gap: { xs: 0.75, md: 1 },
               px: { xs: 1, sm: 2 }, borderLeft: i ? '1px solid rgba(232,238,248,.2)' : 0 }}>
               <Box sx={{ width: { xs: 40, md: 50 }, height: { xs: 40, md: 50 }, filter: 'drop-shadow(0 0 10px rgba(63,208,224,.35))' }}><Icon /></Box>

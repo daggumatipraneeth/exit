@@ -142,7 +142,7 @@ export default function Hero() {
           <Box sx={{ ...enter(24, 0, 0.8), maxWidth: { xs: 360, sm: 680, md: 1200 }, mx: 'auto', textShadow: '0 0 40px #fff, 0 0 18px #fff' }}>
             <Typography variant="h1" component="h1" sx={{ ...intro, color: ink }}>The market rewards discipline.<br /><Decode text="Our AI never breaks it." go={faded} onDone={() => setTimeout(() => setDecoded(true), 300)} /></Typography>
             <Typography component="p" sx={{ mt: { xs: 2, md: 3.5 }, fontSize: { xs: 17, sm: 26, md: 36 }, fontWeight: 600, lineHeight: 1.15, letterSpacing: '-0.03em', color: '#3567AA', textWrap: 'balance' }}>
-              Welcome to Exit, an AI‑powered quant trading firm.
+              Welcome to Exit, an AI‑powered, quant‑driven investing firm.
             </Typography>
             <Typography component="p" sx={{ mt: 1, mx: 'auto', fontSize: { xs: 16, md: 18 }, lineHeight: 1.5, color: 'text.secondary', textWrap: 'balance' }}>
               Every call starts with a model, not a mood.

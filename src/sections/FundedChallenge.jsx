@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Box, Container, Typography, Button } from '@mui/material';
 import { m, AnimatePresence, useScroll, useTransform, useMotionValueEvent, useReducedMotion } from 'framer-motion';
 import { tradeOpen, tradeUrl } from '../config';
@@ -40,6 +40,68 @@ const steps = [
   ['Hit the target', 'Reach the target and get paid on the profits you make.'],
 ];
 
+// The two steps; each bar fills with the scroll straight from the motion value, with no re-render.
+function Bar({ drawn, reduce, i }) {
+  const scaleX = useTransform(drawn, (f) => (reduce ? 1 : Math.min(1, Math.max(0, (f - i / 2) * 2))));
+  return (
+    <Box sx={{ height: 2, bgcolor: 'rgba(18,40,74,.1)', borderRadius: 2, overflow: 'hidden' }}>
+      <Box component={m.div} style={{ scaleX }} sx={{ height: '100%', transformOrigin: 'left', bgcolor: i === 1 ? gold : sapphire }} />
+    </Box>
+  );
+}
+const Steps = memo(function Steps({ drawn, reduce, active }) {
+  return (
+    <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: { xs: 0, md: 3.5 }, gridTemplateColumns: 'minmax(0,1fr)', mt: { xs: 3, md: 6 }, maxWidth: 460 }}>
+      {steps.map(([title, body], i) => (
+        <Box component="li" key={title} sx={{ display: { xs: i === active ? 'block' : 'none', md: 'block' }, opacity: { md: i <= active ? 1 : 0.4 }, transition: 'opacity .4s' }}>
+          <Bar drawn={drawn} reduce={reduce} i={i} />
+          <Typography sx={{ mt: 1.8, fontSize: { xs: 18, md: 20 }, fontWeight: 600, letterSpacing: '-0.015em' }}>
+            <Box component="span" sx={{ color: i === 1 ? gold : sapphire, mr: 1.2, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</Box>{title}
+          </Typography>
+          <Typography sx={{ mt: 0.6, color: soft, fontSize: 15, lineHeight: 1.6 }}>{body}</Typography>
+        </Box>
+      ))}
+    </Box>
+  );
+});
+
+// The trader riding the line, with a live readout. Points along the line are measured once, then looked up,
+// and only this small piece re-renders as you scroll.
+function Rider({ drawn, reduce, pathRef }) {
+  const pts = useRef(null);
+  const at = (f) => {
+    if (!pts.current) {
+      const el = pathRef.current; if (!el) return { f, x: P[0][0], y: P[0][1] };
+      const len = el.getTotalLength();
+      pts.current = Array.from({ length: 401 }, (_, k) => { const pt = el.getPointAtLength((len * k) / 400); return [pt.x, pt.y]; });
+    }
+    const [x, y] = pts.current[Math.round(f * 400)];
+    return { f, x, y };
+  };
+  const [s, setS] = useState({ f: reduce ? 1 : 0, x: P[0][0], y: P[0][1] });
+  useMotionValueEvent(drawn, 'change', (f) => { if (!reduce) setS(at(f)); });
+  useEffect(() => { setS(at(reduce ? 1 : drawn.get())); }, [reduce]); // eslint-disable-line react-hooks/exhaustive-deps
+  const passed = s.f > 0.985;
+  return (
+    <>
+            {/* the trader, riding the line */}
+            <Box sx={{ position: 'absolute', left: `${(s.x / W) * 100}%`, top: `${(s.y / H) * 100}%`, transform: 'translate(-50%, -50%)', pointerEvents: 'none' }}>
+              <Box sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: passed ? sapphire : '#fff', border: `3px solid ${passed ? '#fff' : sapphire}`,
+                boxShadow: `0 0 0 6px ${passed ? 'rgba(53,103,170,.2)' : 'rgba(53,103,170,.12)'}, 0 8px 20px -6px rgba(53,103,170,.6)`, transition: 'all .3s' }} />
+              {/* a live readout, like a terminal */}
+              <Box sx={{ position: 'absolute', bottom: 'calc(100% + 14px)', left: '50%', transform: `translateX(${s.f > 0.85 ? 'calc(-100% + 10px)' : s.f < 0.12 ? '-10px' : '-50%'})`, whiteSpace: 'nowrap',
+                px: 1.6, py: 1, borderRadius: 2.5, bgcolor: passed ? sapphire : ink, color: '#fff', fontVariantNumeric: 'tabular-nums', boxShadow: '0 16px 32px -12px rgba(10,24,48,.5)', transition: 'background-color .3s' }}>
+                <Typography sx={passed ? { fontSize: 16, fontWeight: 700, lineHeight: 1.2, whiteSpace: 'nowrap' } : { fontSize: 11, opacity: 0.7, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{passed ? 'Target achieved ✓' : `Day ${Math.max(1, Math.round(s.f * DAYS))} of ${DAYS}`}</Typography>
+                <Box sx={{ display: 'flex', gap: 2.5, mt: 0.4, '& p': { whiteSpace: 'nowrap' } }}>
+                  <Box><Typography sx={{ fontSize: 10.5, opacity: 0.6, lineHeight: 1.2 }}>P&amp;L</Typography>
+                    <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: pnl(s.y) >= 0 ? '#7FE0B5' : '#F1DDA4' }}>{pnl(s.y) >= 0 ? '+' : '−'}{Math.abs(pnl(s.y)).toFixed(1)}%</Typography></Box>
+                </Box>
+              </Box>
+            </Box>
+    </>
+  );
+}
+
 export default function FundedChallenge() {
   const ref = useRef(null), path = useRef(null);
   const reduce = useReducedMotion();
@@ -47,23 +109,18 @@ export default function FundedChallenge() {
   // the line draws through most of the scroll, then holds at the target for a beat
   const drawn = useTransform(scrollYProgress, [0.04, 0.82], [0, 1], { clamp: true });
   const clipW = useTransform(drawn, (v) => v * W);
-  const [s, setS] = useState({ f: reduce ? 1 : 0, x: P[0][0], y: P[0][1] });
+  // the section re-renders only when the step or the passed state changes; the rider and the bars follow the scroll on their own
+  const [phase, setPhase] = useState(reduce ? 2 : 0); // 0 first step, 1 second step, 2 target passed
+  const toPhase = (f) => setPhase(f > 0.985 ? 2 : f < 0.5 ? 0 : 1);
+  useMotionValueEvent(drawn, 'change', (f) => { if (!reduce) toPhase(f); });
+  useEffect(() => { toPhase(reduce ? 1 : drawn.get()); }, [reduce]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const place = (f) => {
-    const el = path.current;
-    if (!el) return;
-    const pt = el.getPointAtLength(el.getTotalLength() * f);
-    setS({ f, x: pt.x, y: pt.y });
-  };
-  useMotionValueEvent(drawn, 'change', (f) => { if (!reduce) place(f); });
-  useEffect(() => { place(reduce ? 1 : drawn.get()); }, [reduce]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const passed = s.f > 0.985;
-  const active = s.f < 0.5 ? 0 : 1;
+  const passed = phase === 2;
+  const active = phase === 0 ? 0 : 1;
   const label = { position: 'absolute', left: 0, fontSize: 12.5, fontWeight: 600, transform: 'translateY(-130%)' };
 
   return (
-    <Box id="funded" component="section" ref={ref} sx={{ position: 'relative', height: { xs: '220vh', md: '240vh' }, bgcolor: '#fff', color: ink }}>
+    <Box id="funded" component="section" ref={ref} sx={{ position: 'relative', height: { xs: '165vh', md: '175vh' }, bgcolor: '#fff', color: ink }}>
       <Box sx={{ position: 'sticky', top: 0, height: '100svh', minHeight: { xs: 640, md: 700 }, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {/* a soft sapphire light where the line ends */}
         <Box aria-hidden sx={{ position: 'absolute', right: '-10%', top: '-20%', width: '60vw', height: '60vw', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(58,109,181,.08), transparent)' }} />
@@ -82,22 +139,7 @@ export default function FundedChallenge() {
               {tradeOpen ? 'Get a funded account' : 'Coming soon'}
             </Button>
             <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-          <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: { xs: 0, md: 3.5 }, gridTemplateColumns: 'minmax(0,1fr)', mt: { xs: 3, md: 6 }, maxWidth: 460 }}>
-            {steps.map(([title, body], i) => {
-              const fill = Math.min(1, Math.max(0, (s.f - i / 2) * 2));
-              return (
-                <Box component="li" key={title} sx={{ display: { xs: i === active ? 'block' : 'none', md: 'block' }, opacity: { md: i <= active ? 1 : 0.4 }, transition: 'opacity .4s' }}>
-                  <Box sx={{ height: 2, bgcolor: 'rgba(18,40,74,.1)', borderRadius: 2, overflow: 'hidden' }}>
-                    <Box sx={{ height: '100%', width: `${fill * 100}%`, bgcolor: i === 1 ? gold : sapphire }} />
-                  </Box>
-                  <Typography sx={{ mt: 1.8, fontSize: { xs: 18, md: 20 }, fontWeight: 600, letterSpacing: '-0.015em' }}>
-                    <Box component="span" sx={{ color: i === 1 ? gold : sapphire, mr: 1.2, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</Box>{title}
-                  </Typography>
-                  <Typography sx={{ mt: 0.6, color: soft, fontSize: 15, lineHeight: 1.6 }}>{body}</Typography>
-                </Box>
-              );
-            })}
-          </Box>
+          <Steps drawn={drawn} reduce={reduce} active={active} />
             </Box>
           </Box>
 
@@ -156,39 +198,11 @@ export default function FundedChallenge() {
             <Typography sx={{ ...label, top: `${(TARGET / H) * 100}%`, color: sapphire }}>Target</Typography>
             <Typography sx={{ ...label, top: `${(LIMIT / H) * 100}%`, color: gold }}>Stop loss</Typography>
 
-            {/* the trader, riding the line */}
-            <Box sx={{ position: 'absolute', left: `${(s.x / W) * 100}%`, top: `${(s.y / H) * 100}%`, transform: 'translate(-50%, -50%)', pointerEvents: 'none' }}>
-              <Box sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: passed ? sapphire : '#fff', border: `3px solid ${passed ? '#fff' : sapphire}`,
-                boxShadow: `0 0 0 6px ${passed ? 'rgba(53,103,170,.2)' : 'rgba(53,103,170,.12)'}, 0 8px 20px -6px rgba(53,103,170,.6)`, transition: 'all .3s' }} />
-              {/* a live readout, like a terminal */}
-              <Box sx={{ position: 'absolute', bottom: 'calc(100% + 14px)', left: '50%', transform: `translateX(${s.f > 0.85 ? 'calc(-100% + 10px)' : s.f < 0.12 ? '-10px' : '-50%'})`, whiteSpace: 'nowrap',
-                px: 1.6, py: 1, borderRadius: 2.5, bgcolor: passed ? sapphire : ink, color: '#fff', fontVariantNumeric: 'tabular-nums', boxShadow: '0 16px 32px -12px rgba(10,24,48,.5)', transition: 'background-color .3s' }}>
-                <Typography sx={passed ? { fontSize: 16, fontWeight: 700, lineHeight: 1.2, whiteSpace: 'nowrap' } : { fontSize: 11, opacity: 0.7, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{passed ? 'Target achieved ✓' : `Day ${Math.max(1, Math.round(s.f * DAYS))} of ${DAYS}`}</Typography>
-                <Box sx={{ display: 'flex', gap: 2.5, mt: 0.4, '& p': { whiteSpace: 'nowrap' } }}>
-                  <Box><Typography sx={{ fontSize: 10.5, opacity: 0.6, lineHeight: 1.2 }}>P&amp;L</Typography>
-                    <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: pnl(s.y) >= 0 ? '#7FE0B5' : '#F1DDA4' }}>{pnl(s.y) >= 0 ? '+' : '−'}{Math.abs(pnl(s.y)).toFixed(1)}%</Typography></Box>
-                </Box>
-              </Box>
-            </Box>
+            <Rider drawn={drawn} reduce={reduce} pathRef={path} />
           </Box>
 
             <Box sx={{ display: { md: 'none' } }}>
-          <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: { xs: 0, md: 3.5 }, gridTemplateColumns: 'minmax(0,1fr)', mt: { xs: 3, md: 6 }, maxWidth: 460 }}>
-            {steps.map(([title, body], i) => {
-              const fill = Math.min(1, Math.max(0, (s.f - i / 2) * 2));
-              return (
-                <Box component="li" key={title} sx={{ display: { xs: i === active ? 'block' : 'none', md: 'block' }, opacity: { md: i <= active ? 1 : 0.4 }, transition: 'opacity .4s' }}>
-                  <Box sx={{ height: 2, bgcolor: 'rgba(18,40,74,.1)', borderRadius: 2, overflow: 'hidden' }}>
-                    <Box sx={{ height: '100%', width: `${fill * 100}%`, bgcolor: i === 1 ? gold : sapphire }} />
-                  </Box>
-                  <Typography sx={{ mt: 1.8, fontSize: { xs: 18, md: 20 }, fontWeight: 600, letterSpacing: '-0.015em' }}>
-                    <Box component="span" sx={{ color: i === 1 ? gold : sapphire, mr: 1.2, fontVariantNumeric: 'tabular-nums' }}>{i + 1}</Box>{title}
-                  </Typography>
-                  <Typography sx={{ mt: 0.6, color: soft, fontSize: 15, lineHeight: 1.6 }}>{body}</Typography>
-                </Box>
-              );
-            })}
-          </Box>
+          <Steps drawn={drawn} reduce={reduce} active={active} />
             </Box>
             <Typography variant="caption" component="p" sx={{ mt: { xs: 2, md: 3 }, pr: { sm: 9, lg: 0 }, color: soft, opacity: 0.75, fontSize: 11.5 }}>
               Sample account, for illustration only. Trading involves risk. See the full rules and payouts on Exit Trade before you sign up.

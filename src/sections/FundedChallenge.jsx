@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { Box, Container, Typography, Button } from '@mui/material';
-import { m, AnimatePresence, useScroll, useTransform, useMotionValueEvent, useReducedMotion } from 'framer-motion';
+import { m, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent, useReducedMotion } from 'framer-motion';
 import { tradeOpen, tradeUrl } from '../config';
 import FundedCard from '../components/FundedCard';
 import { ink } from '../theme';
@@ -65,40 +65,45 @@ const Steps = memo(function Steps({ drawn, reduce, active }) {
   );
 });
 
-// The trader riding the line, with a live readout. Points along the line are measured once, then looked up,
-// and only this small piece re-renders as you scroll.
+// The trader riding the line, with a live readout. Points along the line are measured once; the dot then moves
+// straight from the motion value every frame (no React render), blended between points, so it glides with the line.
+// Only the readout re-renders, and only when its day or P&L figure changes.
+const STEPS = 400;
 function Rider({ drawn, reduce, pathRef }) {
   const pts = useRef(null);
   const at = (f) => {
     if (!pts.current) {
-      const el = pathRef.current; if (!el) return { f, x: P[0][0], y: P[0][1] };
+      const el = pathRef.current; if (!el) return P[0];
       const len = el.getTotalLength();
-      pts.current = Array.from({ length: 401 }, (_, k) => { const pt = el.getPointAtLength((len * k) / 400); return [pt.x, pt.y]; });
+      pts.current = Array.from({ length: STEPS + 1 }, (_, k) => { const pt = el.getPointAtLength((len * k) / STEPS); return [pt.x, pt.y]; });
     }
-    const [x, y] = pts.current[Math.round(f * 400)];
-    return { f, x, y };
+    const t = Math.min(1, Math.max(0, f)) * STEPS, k = Math.min(STEPS - 1, Math.floor(t)), u = t - k, [x0, y0] = pts.current[k], [x1, y1] = pts.current[k + 1];
+    return [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u];
   };
-  const [s, setS] = useState({ f: reduce ? 1 : 0, x: P[0][0], y: P[0][1] });
-  useMotionValueEvent(drawn, 'change', (f) => { if (!reduce) setS(at(f)); });
-  useEffect(() => { setS(at(reduce ? 1 : drawn.get())); }, [reduce]); // eslint-disable-line react-hooks/exhaustive-deps
-  const passed = s.f > 0.985;
+  const f = (v) => (reduce ? 1 : v);
+  const left = useTransform(drawn, (v) => `${(at(f(v))[0] / W) * 100}%`);
+  const top = useTransform(drawn, (v) => `${(at(f(v))[1] / H) * 100}%`);
+
+  const read = (v) => { v = f(v); const y = at(v)[1]; return { passed: v > 0.985, day: Math.max(1, Math.round(v * DAYS)), pnl: pnl(y), side: v > 0.85 ? 2 : v < 0.12 ? 0 : 1 }; };
+  const [r, setR] = useState(() => read(drawn.get()));
+  const show = (v) => { const n = read(v); setR((o) => (o.passed === n.passed && o.day === n.day && o.side === n.side && o.pnl.toFixed(1) === n.pnl.toFixed(1) ? o : n)); };
+  useMotionValueEvent(drawn, 'change', show);
+  useEffect(() => { show(drawn.get()); }, [reduce]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { passed } = r;
   return (
-    <>
-            {/* the trader, riding the line */}
-            <Box sx={{ position: 'absolute', left: `${(s.x / W) * 100}%`, top: `${(s.y / H) * 100}%`, transform: 'translate(-50%, -50%)', pointerEvents: 'none' }}>
-              <Box sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: passed ? sapphire : '#fff', border: `3px solid ${passed ? '#fff' : sapphire}`,
-                boxShadow: `0 0 0 6px ${passed ? 'rgba(53,103,170,.2)' : 'rgba(53,103,170,.12)'}, 0 8px 20px -6px rgba(53,103,170,.6)`, transition: 'all .3s' }} />
-              {/* a live readout, like a terminal */}
-              <Box sx={{ position: 'absolute', bottom: 'calc(100% + 14px)', left: '50%', transform: `translateX(${s.f > 0.85 ? 'calc(-100% + 10px)' : s.f < 0.12 ? '-10px' : '-50%'})`, whiteSpace: 'nowrap',
-                px: 1.6, py: 1, borderRadius: 2.5, bgcolor: passed ? sapphire : ink, color: '#fff', fontVariantNumeric: 'tabular-nums', boxShadow: '0 16px 32px -12px rgba(10,24,48,.5)', transition: 'background-color .3s' }}>
-                <Typography sx={passed ? { fontSize: 16, fontWeight: 700, lineHeight: 1.2, whiteSpace: 'nowrap' } : { fontSize: 11, opacity: 0.7, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{passed ? 'Target achieved ✓' : `Day ${Math.max(1, Math.round(s.f * DAYS))} of ${DAYS}`}</Typography>
-                <Box sx={{ display: 'flex', gap: 2.5, mt: 0.4, '& p': { whiteSpace: 'nowrap' } }}>
-                  <Box><Typography sx={{ fontSize: 10.5, opacity: 0.6, lineHeight: 1.2 }}>P&amp;L</Typography>
-                    <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: pnl(s.y) >= 0 ? '#7FE0B5' : '#F1DDA4' }}>{pnl(s.y) >= 0 ? '+' : '−'}{Math.abs(pnl(s.y)).toFixed(1)}%</Typography></Box>
-                </Box>
-              </Box>
-            </Box>
-    </>
+    <Box component={m.div} style={{ left, top }} sx={{ position: 'absolute', transform: 'translate(-50%, -50%)', pointerEvents: 'none', willChange: 'left, top' }}>
+      <Box sx={{ width: 16, height: 16, borderRadius: '50%', bgcolor: passed ? sapphire : '#fff', border: `3px solid ${passed ? '#fff' : sapphire}`,
+        boxShadow: `0 0 0 6px ${passed ? 'rgba(53,103,170,.2)' : 'rgba(53,103,170,.12)'}, 0 8px 20px -6px rgba(53,103,170,.6)`, transition: 'background-color .3s, border-color .3s' }} />
+      {/* a live readout, like a terminal */}
+      <Box sx={{ position: 'absolute', bottom: 'calc(100% + 14px)', left: '50%', transform: `translateX(${['-10px', '-50%', 'calc(-100% + 10px)'][r.side]})`, whiteSpace: 'nowrap',
+        px: 1.6, py: 1, borderRadius: 2.5, bgcolor: passed ? sapphire : ink, color: '#fff', fontVariantNumeric: 'tabular-nums', boxShadow: '0 16px 32px -12px rgba(10,24,48,.5)', transition: 'background-color .3s, transform .35s ease' }}>
+        <Typography sx={passed ? { fontSize: 16, fontWeight: 700, lineHeight: 1.2, whiteSpace: 'nowrap' } : { fontSize: 11, opacity: 0.7, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{passed ? 'Target achieved ✓' : `Day ${r.day} of ${DAYS}`}</Typography>
+        <Box sx={{ display: 'flex', gap: 2.5, mt: 0.4, '& p': { whiteSpace: 'nowrap' } }}>
+          <Box><Typography sx={{ fontSize: 10.5, opacity: 0.6, lineHeight: 1.2 }}>P&amp;L</Typography>
+            <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: r.pnl >= 0 ? '#7FE0B5' : '#F1DDA4' }}>{r.pnl >= 0 ? '+' : '−'}{Math.abs(r.pnl).toFixed(1)}%</Typography></Box>
+        </Box>
+      </Box>
+    </Box>
   );
 }
 
@@ -107,7 +112,9 @@ export default function FundedChallenge() {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   // the line draws through most of the scroll, then holds at the target for a beat
-  const drawn = useTransform(scrollYProgress, [0.04, 0.82], [0, 1], { clamp: true });
+  const raw = useTransform(scrollYProgress, [0.04, 0.82], [0, 1], { clamp: true });
+  // a light spring, so the line, the dot and the bars glide together instead of jumping with each scroll tick
+  const drawn = useSpring(raw, { stiffness: 170, damping: 30, restDelta: 0.0005 });
   const clipW = useTransform(drawn, (v) => v * W);
   // the section re-renders only when the step or the passed state changes; the rider and the bars follow the scroll on their own
   const [phase, setPhase] = useState(reduce ? 2 : 0); // 0 first step, 1 second step, 2 target passed
